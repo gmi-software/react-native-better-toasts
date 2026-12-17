@@ -127,3 +127,4 @@ jobs:
             maestro-ios.xml
             maestro-ios
             ~/Library/Logs/maestro
+            ~/Library/Logs/DiagnosticReports
