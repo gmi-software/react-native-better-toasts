@@ -18,15 +18,28 @@ namespace margelo::nitro::bettertoasts { struct NativeToastOptions; }
 namespace margelo::nitro::bettertoasts { enum class NativeToastPreset; }
 // Forward declaration of `NativeToastHaptic` to properly resolve imports.
 namespace margelo::nitro::bettertoasts { enum class NativeToastHaptic; }
-// Forward declaration of `NativeLoadingOptions` to properly resolve imports.
-namespace margelo::nitro::bettertoasts { struct NativeLoadingOptions; }
+// Forward declaration of `NativeToastPosition` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastPosition; }
+// Forward declaration of `NativeToastMaterial` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastMaterial; }
+// Forward declaration of `NativeToastEvent` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { struct NativeToastEvent; }
+// Forward declaration of `NativeToastEventType` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastEventType; }
+// Forward declaration of `NativeToastDismissReason` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastDismissReason; }
 
 #include "NativeToastOptions.hpp"
 #include <string>
 #include <optional>
 #include "NativeToastPreset.hpp"
 #include "NativeToastHaptic.hpp"
-#include "NativeLoadingOptions.hpp"
+#include "NativeToastPosition.hpp"
+#include "NativeToastMaterial.hpp"
+#include "NativeToastEvent.hpp"
+#include <functional>
+#include "NativeToastEventType.hpp"
+#include "NativeToastDismissReason.hpp"
 
 #include "BetterToasts-Swift-Cxx-Umbrella.hpp"
 
@@ -84,14 +97,20 @@ namespace margelo::nitro::bettertoasts {
         std::rethrow_exception(__result.error());
       }
     }
-    inline void showLoading(const NativeLoadingOptions& options) override {
-      auto __result = _swiftPart.showLoading(std::forward<decltype(options)>(options));
+    inline void dismiss(const std::string& id) override {
+      auto __result = _swiftPart.dismiss(id);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
     }
     inline void dismissAll() override {
       auto __result = _swiftPart.dismissAll();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void setEventListener(const std::function<void(const NativeToastEvent& /* event */)>& listener) override {
+      auto __result = _swiftPart.setEventListener(listener);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

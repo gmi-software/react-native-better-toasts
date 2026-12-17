@@ -1,0 +1,29 @@
+appId: com.gmisoftware.bettertoasts.example
+name: dismissAll hides the toast, a loading toast times out
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: error
+- assertVisible: ".*Coś poszło nie tak.*"
+- tapOn:
+    id: dismiss
+- extendedWaitUntil:
+    notVisible: ".*Coś poszło nie tak.*"
+    timeout: 10000
+- assertVisible:
+    id: event-log
+    text: .*error:programmatic.*
+- tapOn:
+    id: loading-timeout
+# Android does not report a spinner without an action to accessibility
+# (its window lets touches through), so UI tests can read it on iOS only.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: ".*Łączenie z wagą.*"
+- extendedWaitUntil:
+    visible:
+      id: event-log
+      text: .*loading-timeout:timeout.*
+    timeout: 27000

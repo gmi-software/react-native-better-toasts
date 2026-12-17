@@ -31,10 +31,12 @@ internal class ToastShadowLayout(context: Context) : FrameLayout(context) {
     if (USE_CUSTOM_SHADOW) {
       for (i in 0 until childCount) {
         val toast = getChildAt(i) as? ToastView ?: continue
-        if (toast.visibility != VISIBLE || toast.alpha <= 0f || toast.width == 0) continue
-        val radius = minOf(toast.height / 2f, toast.maxCornerRadius)
+        val rect = toast.visualRect
+        if (toast.visibility != VISIBLE || toast.alpha <= 0f || rect.isEmpty) continue
+        val radius = toast.cornerRadius
         val shadowAlpha = if (toast.isDark) 0.5f else 0.16f
         paint.color = toast.surfaceColor
+        paint.alpha = (255 * toast.alpha).toInt()
         paint.setShadowLayer(
           blur, 0f, offsetY,
           android.graphics.Color.argb((255 * shadowAlpha * toast.alpha).toInt(), 0, 0, 0),
@@ -43,7 +45,8 @@ internal class ToastShadowLayout(context: Context) : FrameLayout(context) {
         canvas.translate(toast.left + toast.translationX, toast.top + toast.translationY)
         canvas.scale(toast.scaleX, toast.scaleY, toast.pivotX, toast.pivotY)
         // Inset by a pixel so the fill never peeks out from under the pill.
-        canvas.drawRoundRect(1f, 1f, toast.width - 1f, toast.height - 1f, radius, radius, paint)
+        // The visible surface differs from the bounds while an update morphs.
+        canvas.drawRoundRect(rect.left + 1f, rect.top + 1f, rect.right - 1f, rect.bottom - 1f, radius, radius, paint)
         canvas.restore()
       }
     }

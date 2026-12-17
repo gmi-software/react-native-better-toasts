@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -15,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.11
@@ -33,6 +38,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.11
@@ -48,15 +55,22 @@ jobs:
       - name: Build debug APK
         working-directory: example/android
         run: ./gradlew assembleDebug -PreactNativeArchitectures=x86_64 --no-daemon
+      - name: Kotlin unit tests
+        working-directory: example/android
+        run: ./gradlew :react-native-better-toasts:testDebugUnitTest --no-daemon
 
   ios:
     name: iOS example build
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.11
+      - name: Swift unit tests
+        run: swift test --package-path ios
       - run: bun install --frozen-lockfile
       - name: Prebuild and pod install
         working-directory: example

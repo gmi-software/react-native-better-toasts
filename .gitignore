@@ -87,3 +87,4 @@ example/.metro-cache/
 
 # EAS simulator session (contains a token)
 .env.eas-simulator
+ios/.build/

@@ -1,0 +1,19 @@
+appId: com.gmisoftware.bettertoasts.example
+name: Toasts show above a native modal
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: open-modal
+- assertVisible: Natywny modal
+- tapOn:
+    id: action
+- assertVisible: ".*Usunięto posiłek.*"
+- tapOn: Cofnij
+- extendedWaitUntil:
+    notVisible: ".*Usunięto posiłek.*"
+    timeout: 10000
+- tapOn:
+    id: close-modal
+- assertVisible:
+    id: event-log
+    text: .*action:undo.*

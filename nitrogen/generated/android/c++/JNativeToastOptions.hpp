@@ -11,8 +11,12 @@
 #include "NativeToastOptions.hpp"
 
 #include "JNativeToastHaptic.hpp"
+#include "JNativeToastMaterial.hpp"
+#include "JNativeToastPosition.hpp"
 #include "JNativeToastPreset.hpp"
 #include "NativeToastHaptic.hpp"
+#include "NativeToastMaterial.hpp"
+#include "NativeToastPosition.hpp"
 #include "NativeToastPreset.hpp"
 #include <optional>
 #include <string>
@@ -36,6 +40,8 @@ namespace margelo::nitro::bettertoasts {
     [[nodiscard]]
     NativeToastOptions toCpp() const {
       static const auto clazz = javaClassStatic();
+      static const auto fieldId = clazz->getField<jni::JString>("id");
+      jni::local_ref<jni::JString> id = this->getFieldValue(fieldId);
       static const auto fieldTitle = clazz->getField<jni::JString>("title");
       jni::local_ref<jni::JString> title = this->getFieldValue(fieldTitle);
       static const auto fieldMessage = clazz->getField<jni::JString>("message");
@@ -46,12 +52,28 @@ namespace margelo::nitro::bettertoasts {
       jni::local_ref<JNativeToastHaptic> haptic = this->getFieldValue(fieldHaptic);
       static const auto fieldDuration = clazz->getField<double>("duration");
       double duration = this->getFieldValue(fieldDuration);
+      static const auto fieldPosition = clazz->getField<JNativeToastPosition>("position");
+      jni::local_ref<JNativeToastPosition> position = this->getFieldValue(fieldPosition);
+      static const auto fieldMaterial = clazz->getField<JNativeToastMaterial>("material");
+      jni::local_ref<JNativeToastMaterial> material = this->getFieldValue(fieldMaterial);
+      static const auto fieldActionLabel = clazz->getField<jni::JString>("actionLabel");
+      jni::local_ref<jni::JString> actionLabel = this->getFieldValue(fieldActionLabel);
+      static const auto fieldIconName = clazz->getField<jni::JString>("iconName");
+      jni::local_ref<jni::JString> iconName = this->getFieldValue(fieldIconName);
+      static const auto fieldTint = clazz->getField<jni::JDouble>("tint");
+      jni::local_ref<jni::JDouble> tint = this->getFieldValue(fieldTint);
       return NativeToastOptions(
+        id->toStdString(),
         title->toStdString(),
         message != nullptr ? std::make_optional(message->toStdString()) : std::nullopt,
         preset->toCpp(),
         haptic->toCpp(),
-        duration
+        duration,
+        position->toCpp(),
+        material->toCpp(),
+        actionLabel != nullptr ? std::make_optional(actionLabel->toStdString()) : std::nullopt,
+        iconName != nullptr ? std::make_optional(iconName->toStdString()) : std::nullopt,
+        tint != nullptr ? std::make_optional(tint->value()) : std::nullopt
       );
     }
 
@@ -61,16 +83,22 @@ namespace margelo::nitro::bettertoasts {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeToastOptions::javaobject> fromCpp(const NativeToastOptions& value) {
-      using JSignature = JNativeToastOptions(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<JNativeToastPreset>, jni::alias_ref<JNativeToastHaptic>, double);
+      using JSignature = JNativeToastOptions(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<JNativeToastPreset>, jni::alias_ref<JNativeToastHaptic>, double, jni::alias_ref<JNativeToastPosition>, jni::alias_ref<JNativeToastMaterial>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
         clazz,
+        jni::make_jstring(value.id),
         jni::make_jstring(value.title),
         value.message.has_value() ? jni::make_jstring(value.message.value()) : nullptr,
         JNativeToastPreset::fromCpp(value.preset),
         JNativeToastHaptic::fromCpp(value.haptic),
-        value.duration
+        value.duration,
+        JNativeToastPosition::fromCpp(value.position),
+        JNativeToastMaterial::fromCpp(value.material),
+        value.actionLabel.has_value() ? jni::make_jstring(value.actionLabel.value()) : nullptr,
+        value.iconName.has_value() ? jni::make_jstring(value.iconName.value()) : nullptr,
+        value.tint.has_value() ? jni::JDouble::valueOf(value.tint.value()) : nullptr
       );
     }
   };

@@ -14,6 +14,14 @@
 
 namespace margelo::nitro::bettertoasts::bridge::swift {
 
+  // pragma MARK: std::function<void(const NativeToastEvent& /* event */)>
+  Func_void_NativeToastEvent create_Func_void_NativeToastEvent(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = BetterToasts::Func_void_NativeToastEvent::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const NativeToastEvent& event) mutable -> void {
+      swiftClosure.call(event);
+    };
+  }
+  
   // pragma MARK: std::shared_ptr<HybridBetterToastsSpec>
   std::shared_ptr<HybridBetterToastsSpec> create_std__shared_ptr_HybridBetterToastsSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     BetterToasts::HybridBetterToastsSpec_cxx swiftPart = BetterToasts::HybridBetterToastsSpec_cxx::fromUnsafe(swiftUnsafePointer);

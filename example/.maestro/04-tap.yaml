@@ -1,0 +1,13 @@
+appId: com.gmisoftware.bettertoasts.example
+name: Tapping a toast calls onPress and closes it
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: press
+- tapOn: ".*Nowa wiadomość od dietetyka.*"
+- extendedWaitUntil:
+    notVisible: ".*Nowa wiadomość od dietetyka.*"
+    timeout: 10000
+- assertVisible:
+    id: event-log
+    text: .*press:open-chat.*press:tap.*

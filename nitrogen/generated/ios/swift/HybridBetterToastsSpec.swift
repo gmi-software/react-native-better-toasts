@@ -14,8 +14,9 @@ public protocol HybridBetterToastsSpec_protocol: HybridObject {
 
   // Methods
   func show(options: NativeToastOptions) throws -> Void
-  func showLoading(options: NativeLoadingOptions) throws -> Void
+  func dismiss(id: String) throws -> Void
   func dismissAll() throws -> Void
+  func setEventListener(listener: @escaping (_ event: NativeToastEvent) -> Void) throws -> Void
 }
 
 public extension HybridBetterToastsSpec_protocol {

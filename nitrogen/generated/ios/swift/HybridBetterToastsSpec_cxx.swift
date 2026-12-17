@@ -136,9 +136,9 @@ open class HybridBetterToastsSpec_cxx {
   }
   
   @inline(__always)
-  public final func showLoading(options: NativeLoadingOptions) -> bridge.Result_void_ {
+  public final func dismiss(id: std.string) -> bridge.Result_void_ {
     do {
-      try self.__implementation.showLoading(options: options)
+      try self.__implementation.dismiss(id: String(id))
       return bridge.create_Result_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
@@ -150,6 +150,22 @@ open class HybridBetterToastsSpec_cxx {
   public final func dismissAll() -> bridge.Result_void_ {
     do {
       try self.__implementation.dismissAll()
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func setEventListener(listener: bridge.Func_void_NativeToastEvent) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.setEventListener(listener: { () -> (NativeToastEvent) -> Void in
+        let __wrappedFunction = bridge.wrap_Func_void_NativeToastEvent(listener)
+        return { (__event: NativeToastEvent) -> Void in
+          __wrappedFunction.call(__event)
+        }
+      }())
       return bridge.create_Result_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()

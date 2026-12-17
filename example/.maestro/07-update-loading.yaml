@@ -1,0 +1,17 @@
+appId: com.gmisoftware.bettertoasts.example
+name: A loading toast turns into a success toast in place
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: loading
+# Android does not report a spinner without an action to accessibility
+# (its window lets touches through), so UI tests can read it on iOS only.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: ".*Zapisywanie pomiarów….*"
+- extendedWaitUntil:
+    visible: ".*Pomiary zapisane.*"
+    timeout: 18000
+- assertNotVisible: ".*Zapisywanie pomiarów….*"

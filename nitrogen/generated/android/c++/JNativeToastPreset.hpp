@@ -51,6 +51,9 @@ namespace margelo::nitro::bettertoasts {
         case NativeToastPreset::NONE:
           static const auto fieldNONE = clazz->getStaticField<JNativeToastPreset>("NONE");
           return clazz->getStaticFieldValue(fieldNONE);
+        case NativeToastPreset::LOADING:
+          static const auto fieldLOADING = clazz->getStaticField<JNativeToastPreset>("LOADING");
+          return clazz->getStaticFieldValue(fieldLOADING);
         default:
           std::string stringValue = std::to_string(static_cast<int>(value));
           throw std::invalid_argument("Invalid enum value (" + stringValue + "!");

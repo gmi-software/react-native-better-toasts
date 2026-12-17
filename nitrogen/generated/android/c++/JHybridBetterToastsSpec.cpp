@@ -13,8 +13,16 @@ namespace margelo::nitro::bettertoasts { struct NativeToastOptions; }
 namespace margelo::nitro::bettertoasts { enum class NativeToastPreset; }
 // Forward declaration of `NativeToastHaptic` to properly resolve imports.
 namespace margelo::nitro::bettertoasts { enum class NativeToastHaptic; }
-// Forward declaration of `NativeLoadingOptions` to properly resolve imports.
-namespace margelo::nitro::bettertoasts { struct NativeLoadingOptions; }
+// Forward declaration of `NativeToastPosition` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastPosition; }
+// Forward declaration of `NativeToastMaterial` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastMaterial; }
+// Forward declaration of `NativeToastEvent` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { struct NativeToastEvent; }
+// Forward declaration of `NativeToastEventType` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastEventType; }
+// Forward declaration of `NativeToastDismissReason` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastDismissReason; }
 
 #include "NativeToastOptions.hpp"
 #include "JNativeToastOptions.hpp"
@@ -24,8 +32,19 @@ namespace margelo::nitro::bettertoasts { struct NativeLoadingOptions; }
 #include "JNativeToastPreset.hpp"
 #include "NativeToastHaptic.hpp"
 #include "JNativeToastHaptic.hpp"
-#include "NativeLoadingOptions.hpp"
-#include "JNativeLoadingOptions.hpp"
+#include "NativeToastPosition.hpp"
+#include "JNativeToastPosition.hpp"
+#include "NativeToastMaterial.hpp"
+#include "JNativeToastMaterial.hpp"
+#include "NativeToastEvent.hpp"
+#include <functional>
+#include "JFunc_void_NativeToastEvent.hpp"
+#include <NitroModules/JNICallable.hpp>
+#include "JNativeToastEvent.hpp"
+#include "NativeToastEventType.hpp"
+#include "JNativeToastEventType.hpp"
+#include "NativeToastDismissReason.hpp"
+#include "JNativeToastDismissReason.hpp"
 
 namespace margelo::nitro::bettertoasts {
 
@@ -64,13 +83,17 @@ namespace margelo::nitro::bettertoasts {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JNativeToastOptions> /* options */)>("show");
     method(_javaPart, JNativeToastOptions::fromCpp(options));
   }
-  void JHybridBetterToastsSpec::showLoading(const NativeLoadingOptions& options) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JNativeLoadingOptions> /* options */)>("showLoading");
-    method(_javaPart, JNativeLoadingOptions::fromCpp(options));
+  void JHybridBetterToastsSpec::dismiss(const std::string& id) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* id */)>("dismiss");
+    method(_javaPart, jni::make_jstring(id));
   }
   void JHybridBetterToastsSpec::dismissAll() {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void()>("dismissAll");
     method(_javaPart);
+  }
+  void JHybridBetterToastsSpec::setEventListener(const std::function<void(const NativeToastEvent& /* event */)>& listener) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JFunc_void_NativeToastEvent::javaobject> /* listener */)>("setEventListener_cxx");
+    method(_javaPart, JFunc_void_NativeToastEvent_cxx::fromCpp(listener));
   }
 
 } // namespace margelo::nitro::bettertoasts

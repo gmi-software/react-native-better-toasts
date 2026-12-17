@@ -1,0 +1,14 @@
+appId: com.gmisoftware.bettertoasts.example
+name: The action button runs its callback and closes the toast
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: action
+- assertVisible: ".*Usunięto posiłek.*"
+- tapOn: Cofnij
+- extendedWaitUntil:
+    notVisible: ".*Usunięto posiłek.*"
+    timeout: 10000
+- assertVisible:
+    id: event-log
+    text: .*action:undo.*action:action.*

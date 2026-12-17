@@ -15,11 +15,13 @@
 
 // Forward declaration of `NativeToastOptions` to properly resolve imports.
 namespace margelo::nitro::bettertoasts { struct NativeToastOptions; }
-// Forward declaration of `NativeLoadingOptions` to properly resolve imports.
-namespace margelo::nitro::bettertoasts { struct NativeLoadingOptions; }
+// Forward declaration of `NativeToastEvent` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { struct NativeToastEvent; }
 
 #include "NativeToastOptions.hpp"
-#include "NativeLoadingOptions.hpp"
+#include <string>
+#include "NativeToastEvent.hpp"
+#include <functional>
 
 namespace margelo::nitro::bettertoasts {
 
@@ -53,8 +55,9 @@ namespace margelo::nitro::bettertoasts {
     public:
       // Methods
       virtual void show(const NativeToastOptions& options) = 0;
-      virtual void showLoading(const NativeLoadingOptions& options) = 0;
+      virtual void dismiss(const std::string& id) = 0;
       virtual void dismissAll() = 0;
+      virtual void setEventListener(const std::function<void(const NativeToastEvent& /* event */)>& listener) = 0;
 
     protected:
       // Hybrid Setup

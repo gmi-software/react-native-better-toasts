@@ -37,12 +37,67 @@ final class ToastWindow: UIWindow {
 }
 
 /// Root controller of the toast window. Forwards status bar and orientation
-/// questions to the app, so showing a toast never changes either.
+/// questions to the app, so showing a toast never changes either. Also tracks
+/// the keyboard, so bottom toasts stay above it.
 final class ToastHostViewController: UIViewController {
+  /// The part of the view covered by the keyboard (zero height when it is
+  /// hidden), from keyboard frame notifications. The toast window never
+  /// becomes key, so this does not rely on `keyboardLayoutGuide` alone;
+  /// bottom toasts are constrained above both.
+  let keyboardFrameGuide = UILayoutGuide()
+  private var keyboardHeight: NSLayoutConstraint?
+
+  override init(nibName: String?, bundle: Bundle?) {
+    super.init(nibName: nibName, bundle: bundle)
+    let center = NotificationCenter.default
+    center.addObserver(self, selector: #selector(keyboardWillChange(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+    center.addObserver(self, selector: #selector(keyboardWillChange(_:)), name: UIResponder.keyboardWillHideNotification, object: nil)
+  }
+
+  convenience init() { self.init(nibName: nil, bundle: nil) }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
   override func loadView() {
     let view = UIView()
     view.backgroundColor = .clear
     self.view = view
+    view.addLayoutGuide(keyboardFrameGuide)
+    let height = keyboardFrameGuide.heightAnchor.constraint(equalToConstant: 0)
+    NSLayoutConstraint.activate([
+      keyboardFrameGuide.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      keyboardFrameGuide.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      keyboardFrameGuide.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+      height,
+    ])
+    keyboardHeight = height
+  }
+
+  /// Follows the keyboard with its own animation curve and duration.
+  @objc private func keyboardWillChange(_ note: Notification) {
+    guard let view = viewIfLoaded, let keyboardHeight else { return }
+    var overlap: CGFloat = 0
+    if note.name != UIResponder.keyboardWillHideNotification,
+       let end = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+       let screen = view.window?.windowScene?.screen {
+      // Keyboard frames are in screen coordinates.
+      let frame = view.convert(end, from: screen.coordinateSpace)
+      if frame.width > 0, frame.height > 0, frame.intersects(view.bounds) {
+        overlap = max(view.bounds.maxY - frame.minY, 0)
+      }
+    }
+    guard keyboardHeight.constant != overlap else { return }
+    keyboardHeight.constant = overlap
+    guard view.window?.isHidden == false else { return }
+    let duration = note.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0.25
+    let curve = note.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt ?? 7
+    UIView.animate(
+      withDuration: duration, delay: 0,
+      options: [UIView.AnimationOptions(rawValue: curve << 16), .beginFromCurrentState, .allowUserInteraction]
+    ) {
+      view.layoutIfNeeded()
+    }
   }
 
   private var appController: UIViewController? {

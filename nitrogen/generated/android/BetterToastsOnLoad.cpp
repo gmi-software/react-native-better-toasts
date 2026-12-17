@@ -16,6 +16,7 @@
 #include <NitroModules/HybridObjectRegistry.hpp>
 
 #include "JHybridBetterToastsSpec.hpp"
+#include "JFunc_void_NativeToastEvent.hpp"
 #include <NitroModules/DefaultConstructableObject.hpp>
 
 namespace margelo::nitro::bettertoasts {
@@ -41,6 +42,7 @@ void registerAllNatives() {
 
   // Register native JNI methods
   margelo::nitro::bettertoasts::JHybridBetterToastsSpec::CxxPart::registerNatives();
+  margelo::nitro::bettertoasts::JFunc_void_NativeToastEvent_cxx::registerNatives();
 
   // Register Nitro Hybrid Objects
   HybridObjectRegistry::registerHybridObjectConstructor(

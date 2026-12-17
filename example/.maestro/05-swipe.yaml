@@ -1,0 +1,20 @@
+appId: com.gmisoftware.bettertoasts.example
+name: Swiping a toast away closes it
+---
+- runFlow: subflows/launch.yaml
+- tapOn:
+    id: error
+- assertVisible: ".*Coś poszło nie tak.*"
+# Explicit coordinates: an element-relative UP swipe ends at 10% of the
+# screen height, which can be below a top toast and drag it down instead.
+# This one starts on the pill and moves towards the top edge.
+- swipe:
+    start: 50%, 10%
+    end: 50%, 0%
+    duration: 250
+- extendedWaitUntil:
+    notVisible: ".*Coś poszło nie tak.*"
+    timeout: 10000
+- assertVisible:
+    id: event-log
+    text: .*error:swipe.*

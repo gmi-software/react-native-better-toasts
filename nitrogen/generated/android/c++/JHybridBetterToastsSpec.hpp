@@ -55,8 +55,9 @@ namespace margelo::nitro::bettertoasts {
   public:
     // Methods
     void show(const NativeToastOptions& options) override;
-    void showLoading(const NativeLoadingOptions& options) override;
+    void dismiss(const std::string& id) override;
     void dismissAll() override;
+    void setEventListener(const std::function<void(const NativeToastEvent& /* event */)>& listener) override;
 
   private:
     jni::global_ref<JHybridBetterToastsSpec::JavaPart> _javaPart;

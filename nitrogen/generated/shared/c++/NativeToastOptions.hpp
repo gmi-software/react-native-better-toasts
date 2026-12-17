@@ -32,11 +32,17 @@
 namespace margelo::nitro::bettertoasts { enum class NativeToastPreset; }
 // Forward declaration of `NativeToastHaptic` to properly resolve imports.
 namespace margelo::nitro::bettertoasts { enum class NativeToastHaptic; }
+// Forward declaration of `NativeToastPosition` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastPosition; }
+// Forward declaration of `NativeToastMaterial` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastMaterial; }
 
 #include <string>
 #include <optional>
 #include "NativeToastPreset.hpp"
 #include "NativeToastHaptic.hpp"
+#include "NativeToastPosition.hpp"
+#include "NativeToastMaterial.hpp"
 
 namespace margelo::nitro::bettertoasts {
 
@@ -45,15 +51,21 @@ namespace margelo::nitro::bettertoasts {
    */
   struct NativeToastOptions final {
   public:
+    std::string id     SWIFT_PRIVATE;
     std::string title     SWIFT_PRIVATE;
     std::optional<std::string> message     SWIFT_PRIVATE;
     NativeToastPreset preset     SWIFT_PRIVATE;
     NativeToastHaptic haptic     SWIFT_PRIVATE;
     double duration     SWIFT_PRIVATE;
+    NativeToastPosition position     SWIFT_PRIVATE;
+    NativeToastMaterial material     SWIFT_PRIVATE;
+    std::optional<std::string> actionLabel     SWIFT_PRIVATE;
+    std::optional<std::string> iconName     SWIFT_PRIVATE;
+    std::optional<double> tint     SWIFT_PRIVATE;
 
   public:
     NativeToastOptions() = default;
-    explicit NativeToastOptions(std::string title, std::optional<std::string> message, NativeToastPreset preset, NativeToastHaptic haptic, double duration): title(title), message(message), preset(preset), haptic(haptic), duration(duration) {}
+    explicit NativeToastOptions(std::string id, std::string title, std::optional<std::string> message, NativeToastPreset preset, NativeToastHaptic haptic, double duration, NativeToastPosition position, NativeToastMaterial material, std::optional<std::string> actionLabel, std::optional<std::string> iconName, std::optional<double> tint): id(id), title(title), message(message), preset(preset), haptic(haptic), duration(duration), position(position), material(material), actionLabel(actionLabel), iconName(iconName), tint(tint) {}
 
   public:
     friend bool operator==(const NativeToastOptions& lhs, const NativeToastOptions& rhs) = default;
@@ -69,20 +81,32 @@ namespace margelo::nitro {
     static inline margelo::nitro::bettertoasts::NativeToastOptions fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
       jsi::Object obj = arg.asObject(runtime);
       return margelo::nitro::bettertoasts::NativeToastOptions(
+        JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "id"))),
         JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "title"))),
         JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "message"))),
         JSIConverter<margelo::nitro::bettertoasts::NativeToastPreset>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "preset"))),
         JSIConverter<margelo::nitro::bettertoasts::NativeToastHaptic>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "haptic"))),
-        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "duration")))
+        JSIConverter<double>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "duration"))),
+        JSIConverter<margelo::nitro::bettertoasts::NativeToastPosition>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "position"))),
+        JSIConverter<margelo::nitro::bettertoasts::NativeToastMaterial>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "material"))),
+        JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "actionLabel"))),
+        JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "iconName"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "tint")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::bettertoasts::NativeToastOptions& arg) {
       jsi::Object obj(runtime);
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "id"), JSIConverter<std::string>::toJSI(runtime, arg.id));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "title"), JSIConverter<std::string>::toJSI(runtime, arg.title));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "message"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.message));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "preset"), JSIConverter<margelo::nitro::bettertoasts::NativeToastPreset>::toJSI(runtime, arg.preset));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "haptic"), JSIConverter<margelo::nitro::bettertoasts::NativeToastHaptic>::toJSI(runtime, arg.haptic));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "duration"), JSIConverter<double>::toJSI(runtime, arg.duration));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "position"), JSIConverter<margelo::nitro::bettertoasts::NativeToastPosition>::toJSI(runtime, arg.position));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "material"), JSIConverter<margelo::nitro::bettertoasts::NativeToastMaterial>::toJSI(runtime, arg.material));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "actionLabel"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.actionLabel));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "iconName"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.iconName));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "tint"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.tint));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -93,11 +117,17 @@ namespace margelo::nitro {
       if (!nitro::isPlainObject(runtime, obj)) {
         return false;
       }
+      if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "id")))) return false;
       if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "title")))) return false;
       if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "message")))) return false;
       if (!JSIConverter<margelo::nitro::bettertoasts::NativeToastPreset>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "preset")))) return false;
       if (!JSIConverter<margelo::nitro::bettertoasts::NativeToastHaptic>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "haptic")))) return false;
       if (!JSIConverter<double>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "duration")))) return false;
+      if (!JSIConverter<margelo::nitro::bettertoasts::NativeToastPosition>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "position")))) return false;
+      if (!JSIConverter<margelo::nitro::bettertoasts::NativeToastMaterial>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "material")))) return false;
+      if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "actionLabel")))) return false;
+      if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "iconName")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "tint")))) return false;
       return true;
     }
   };

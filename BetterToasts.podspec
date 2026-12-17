@@ -22,6 +22,12 @@ Pod::Spec.new do |s|
     # Implementation (C++ objects)
     "cpp/**/*.{hpp,cpp}",
   ]
+  # The Swift package and its tests only exist for `swift test --package-path ios`.
+  s.exclude_files = [
+    "ios/Package.swift",
+    "ios/Tests/**/*",
+    "ios/.build/**/*",
+  ]
 
   load 'nitrogen/generated/ios/BetterToasts+autolinking.rb'
   add_nitrogen_files(s)
