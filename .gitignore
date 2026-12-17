@@ -84,3 +84,6 @@ example/.expo/
 *.tgz
 example/.metro-cache/
 .build-logs/
+
+# EAS simulator session (contains a token)
+.env.eas-simulator

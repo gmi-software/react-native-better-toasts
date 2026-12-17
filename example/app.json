@@ -24,6 +24,12 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.gmisoftware.bettertoasts.example"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "45822cdf-cef0-46e5-b70b-2a4bf68440fa"
+      }
+    },
+    "owner": "gmisoftware"
   }
 }
