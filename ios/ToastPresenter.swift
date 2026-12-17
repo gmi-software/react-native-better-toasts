@@ -17,6 +17,11 @@ final class ToastPresenter {
   private var hideDeadline: Date?
   /// Time left on the timer while the user drags the toast.
   private var pausedRemaining: TimeInterval?
+  /// Ids whose `dismiss` was already sent, newest last. JS may still send an
+  /// update for one of them before that event reaches it; such an update
+  /// must not bring the toast back. JS uses a new id for every showing.
+  private var endedIds: [String] = []
+  private static let endedIdsLimit = 64
 
   private enum Metrics {
     static let sideMargin: CGFloat = 16
@@ -39,6 +44,7 @@ final class ToastPresenter {
   }
 
   func show(_ content: ToastContent) {
+    guard !endedIds.contains(content.id) else { return }
     // Same id on screen: update in place, even if the app has meanwhile
     // gone to the background (its window is still there).
     if let current, current.content.id == content.id, let window,
@@ -355,6 +361,10 @@ final class ToastPresenter {
   // MARK: - Feedback
 
   private func emit(_ event: ToastEvent) {
+    if event.kind == .dismiss {
+      endedIds.append(event.id)
+      if endedIds.count > Self.endedIdsLimit { endedIds.removeFirst() }
+    }
     onEvent?(event)
   }
 

@@ -55,6 +55,9 @@ committed. Run `bun run codegen` after changing it.
   with `unavailable` at once.
 - A tap sends `press`, then `dismiss` with `tap`; the action button sends
   `action`, then `dismiss` with `action`.
+- A key whose `dismiss` was sent is never shown again. JS may send an update
+  for it before that event arrives (for example a progress update right after
+  the user pressed "Cancel"); native code drops such an update.
 
 ## Threading
 

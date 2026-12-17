@@ -72,6 +72,9 @@ internal object ToastPresenter {
   }
 
   private fun showOnMain(content: ToastContent) {
+    // JS may send an update for a toast whose dismissal is already on its
+    // way to it; that update must not bring the toast back.
+    if (content.id in endedIds) return
     val activity = NitroModules.applicationContext?.currentActivity
     if (activity == null || activity.isFinishing || activity.isDestroyed) {
       Log.w(TAG, "No foreground Activity, toast skipped: ${content.title}")
@@ -200,7 +203,18 @@ internal object ToastPresenter {
 
   // region Events
 
+  /**
+   * Ids whose `dismiss` was already sent, oldest first. JS uses a new id for
+   * every showing, so a show for one of these is a late update.
+   */
+  private val endedIds = LinkedHashSet<String>()
+  private const val ENDED_IDS_LIMIT = 64
+
   private fun emit(id: String, type: NativeToastEventType, reason: NativeToastDismissReason? = null) {
+    if (type == NativeToastEventType.DISMISS) {
+      endedIds.add(id)
+      if (endedIds.size > ENDED_IDS_LIMIT) endedIds.remove(endedIds.first())
+    }
     val listener = listener ?: return
     try {
       listener(NativeToastEvent(id, type, reason))
