@@ -83,5 +83,9 @@ the toast's accessibility label is the title and the message together.
 - tapOn: Undo            # the action button has its own label
 ```
 
+On Android a spinner without an action is not visible to UI tests (see
+[Limitations](limitations.md)); assert on what follows it, such as the result
+toast or a callback, instead.
+
 The library's own flows are in [`example/.maestro`](../example/.maestro) and
 run in CI on an iOS simulator and an Android emulator.

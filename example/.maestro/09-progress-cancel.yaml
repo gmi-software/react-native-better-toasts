@@ -5,8 +5,9 @@ name: Progress updates keep the spinner, and Cancel works
 - tapOn:
     id: progress
 - assertVisible: ".*Wysyłanie zdjęć.*"
+# Any progress step: a slow CI device may read the screen after "1 z 4".
 - extendedWaitUntil:
-    visible: ".*1 z 4.*"
+    visible: ".*[1-3] z 4.*"
     timeout: 10000
 - tapOn: Anuluj
 - extendedWaitUntil:

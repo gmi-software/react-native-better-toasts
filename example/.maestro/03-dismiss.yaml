@@ -15,10 +15,15 @@ name: dismissAll hides the toast, a loading toast times out
     text: .*error:programmatic.*
 - tapOn:
     id: loading-timeout
-- assertVisible: ".*Łączenie z wagą.*"
+# Android does not report a spinner without an action to accessibility
+# (its window lets touches through), so UI tests can read it on iOS only.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: ".*Łączenie z wagą.*"
 - extendedWaitUntil:
-    notVisible: ".*Łączenie z wagą.*"
+    visible:
+      id: event-log
+      text: .*loading-timeout:timeout.*
     timeout: 27000
-- assertVisible:
-    id: event-log
-    text: .*loading-timeout:timeout.*

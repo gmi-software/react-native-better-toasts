@@ -23,6 +23,12 @@
   outer edge. Touches in that area do not reach the app while a toast that
   takes touches is visible. A loading toast with an action takes touches on
   the whole pill, not only on its button.
+- **Android: spinners without an action are not in the accessibility tree.**
+  Their window lets touches through (`FLAG_NOT_TOUCHABLE`), and Android does
+  not report such windows to accessibility services. TalkBack announces the
+  spinner and its updates but cannot move focus to it, and UI test tools
+  (Maestro, UiAutomator, Espresso across windows) cannot find it. A spinner
+  with an action, and every other toast, is reachable.
 - **Android: keyboard.** A bottom toast moves above the keyboard when the
   keyboard's size settles, in a short animation, instead of following it frame
   by frame.
