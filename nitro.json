@@ -1,0 +1,30 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": [
+    "bettertoasts"
+  ],
+  "ios": {
+    "iosModuleName": "BetterToasts"
+  },
+  "android": {
+    "androidNamespace": [
+      "bettertoasts"
+    ],
+    "androidCxxLibName": "BetterToasts"
+  },
+  "autolinking": {
+    "BetterToasts": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridBetterToasts"
+      },
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridBetterToasts"
+      }
+    }
+  },
+  "ignorePaths": [
+    "**/node_modules"
+  ]
+}
