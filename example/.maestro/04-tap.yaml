@@ -1,0 +1,14 @@
+appId: com.gmisoftware.bettertoasts.example
+name: Tapping a toast calls onPress and closes it
+---
+- launchApp:
+    stopApp: true
+- tapOn:
+    id: press
+- tapOn: ".*Nowa wiadomość od dietetyka.*"
+- extendedWaitUntil:
+    notVisible: ".*Nowa wiadomość od dietetyka.*"
+    timeout: 3000
+- assertVisible:
+    id: event-log
+    text: .*press:open-chat.*press:tap.*

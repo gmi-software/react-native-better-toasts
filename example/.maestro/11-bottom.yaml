@@ -1,0 +1,17 @@
+appId: com.gmisoftware.bettertoasts.example
+name: A bottom toast works, also with the keyboard open
+---
+- launchApp:
+    stopApp: true
+- tapOn:
+    id: bottom
+- assertVisible: ".*Dodano do listy zakupów.*"
+- tapOn: Pokaż
+- assertVisible:
+    id: event-log
+    text: .*bottom:show.*bottom:action.*
+- tapOn:
+    id: bottom-keyboard
+- assertVisible: ".*Notatka zapisana.*"
+- takeScreenshot: bottom-keyboard
+- hideKeyboard

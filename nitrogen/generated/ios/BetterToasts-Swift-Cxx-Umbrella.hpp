@@ -10,23 +10,36 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridBetterToastsSpec` to properly resolve imports.
 namespace margelo::nitro::bettertoasts { class HybridBetterToastsSpec; }
-// Forward declaration of `NativeLoadingOptions` to properly resolve imports.
-namespace margelo::nitro::bettertoasts { struct NativeLoadingOptions; }
+// Forward declaration of `NativeToastDismissReason` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastDismissReason; }
+// Forward declaration of `NativeToastEventType` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastEventType; }
+// Forward declaration of `NativeToastEvent` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { struct NativeToastEvent; }
 // Forward declaration of `NativeToastHaptic` to properly resolve imports.
 namespace margelo::nitro::bettertoasts { enum class NativeToastHaptic; }
+// Forward declaration of `NativeToastMaterial` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastMaterial; }
 // Forward declaration of `NativeToastOptions` to properly resolve imports.
 namespace margelo::nitro::bettertoasts { struct NativeToastOptions; }
+// Forward declaration of `NativeToastPosition` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastPosition; }
 // Forward declaration of `NativeToastPreset` to properly resolve imports.
 namespace margelo::nitro::bettertoasts { enum class NativeToastPreset; }
 
 // Include C++ defined types
 #include "HybridBetterToastsSpec.hpp"
-#include "NativeLoadingOptions.hpp"
+#include "NativeToastDismissReason.hpp"
+#include "NativeToastEvent.hpp"
+#include "NativeToastEventType.hpp"
 #include "NativeToastHaptic.hpp"
+#include "NativeToastMaterial.hpp"
 #include "NativeToastOptions.hpp"
+#include "NativeToastPosition.hpp"
 #include "NativeToastPreset.hpp"
 #include <NitroModules/Result.hpp>
 #include <exception>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>

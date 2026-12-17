@@ -137,6 +137,9 @@ dependencies {
 
   // Add a dependency on NitroModules
   implementation project(":react-native-nitro-modules")
+
+  // JVM unit tests of the platform-free helpers (ToastTextTrimming, ToastColorMath)
+  testImplementation "junit:junit:4.13.2"
 }
 
 if (isNewArchitectureEnabled()) {

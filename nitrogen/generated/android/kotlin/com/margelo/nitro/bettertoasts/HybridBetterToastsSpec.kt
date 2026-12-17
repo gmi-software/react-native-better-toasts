@@ -35,11 +35,20 @@ abstract class HybridBetterToastsSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
-  abstract fun showLoading(options: NativeLoadingOptions): Unit
+  abstract fun dismiss(id: String): Unit
   
   @DoNotStrip
   @Keep
   abstract fun dismissAll(): Unit
+  
+  abstract fun setEventListener(listener: (event: NativeToastEvent) -> Unit): Unit
+  
+  @DoNotStrip
+  @Keep
+  private fun setEventListener_cxx(listener: Func_void_NativeToastEvent): Unit {
+    val __result = setEventListener(listener)
+    return __result
+  }
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

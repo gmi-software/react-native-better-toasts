@@ -4,7 +4,7 @@
 
 **Your toasts are a plain system `Toast` on Android, and the loading spinner only exists on iOS? Show the same native pill on both platforms.**
 
-A replacement for **[burnt](https://github.com/nandorojo/burnt)**: an iOS-style pill on iOS and a Material 3 pill on Android, drawn natively through **[Nitro Modules](https://nitro.margelo.com)** in a window of their own, so they stay visible above native modals and sheets. Success, error and loading toasts, haptics, VoiceOver and TalkBack, Dynamic Type, dark mode. No third-party native dependencies.
+A replacement for **[burnt](https://github.com/nandorojo/burnt)**: an iOS-style pill on iOS and a Material 3 pill on Android, drawn natively through **[Nitro Modules](https://nitro.margelo.com)** in a window of their own, so they stay visible above native modals and sheets. Success, error and loading toasts, an action button, promise toasts, in-place updates, top or bottom, a queue, Liquid Glass on iOS 26. Haptics, VoiceOver and TalkBack, Dynamic Type, dark mode. No third-party native dependencies.
 
 [![npm version](https://img.shields.io/npm/v/react-native-better-toasts.svg)](https://www.npmjs.com/package/react-native-better-toasts)
 [![npm downloads](https://img.shields.io/npm/dw/react-native-better-toasts.svg)](https://www.npmjs.com/package/react-native-better-toasts)
@@ -12,6 +12,7 @@ A replacement for **[burnt](https://github.com/nandorojo/burnt)**: an iOS-style 
 [![New Architecture](https://img.shields.io/badge/New_Architecture-required-0F52FF.svg)](https://reactnative.dev/architecture/landing-page)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![CI](https://github.com/gmi-software/react-native-better-toasts/actions/workflows/ci.yml/badge.svg)](https://github.com/gmi-software/react-native-better-toasts/actions/workflows/ci.yml)
+[![E2E](https://github.com/gmi-software/react-native-better-toasts/actions/workflows/e2e.yml/badge.svg)](https://github.com/gmi-software/react-native-better-toasts/actions/workflows/e2e.yml)
 
 [Migration](#migration) • [Installation](#installation) • [Usage](#usage) • [Documentation](#documentation) • [Example app](./example)
 
@@ -29,12 +30,17 @@ A replacement for **[burnt](https://github.com/nandorojo/burnt)**: an iOS-style 
 | --- | --- | --- |
 | Android | Wraps the system `ToastAndroid`: one line of text, no icon | The same pill as on iOS, in Material 3 style, with icon, title and message |
 | Loading spinner | `Burnt.alert` on iOS, falls back to a plain toast on Android | `showLoading` on both platforms, with a required `timeout` so it can never hang |
+| Action button ("Undo") | No | `action: { label, onPress }` |
+| Update a toast in place | No | `updateToast(id, …)` and `toastPromise()` |
+| Callbacks | No | `onPress`, and `onDismiss` with the reason |
+| Position, queue | Top, replace | Top or bottom (above the keyboard), replace or queue |
 | Native dependencies | SPIndicator and AlertKit on iOS | None |
 
 - **Above everything.** On iOS the pill lives in its own `UIWindow`, above native modals, form sheets and bottom sheets. On Android it is a window added above an open `Dialog`, which includes a React Native `Modal`, and needs no "draw over other apps" permission.
+- **Looks native.** Liquid Glass on iOS 26, the familiar pill on older iOS, Material 3 on Android. Your accent color and an SF Symbol or drawable when you need them, nothing more.
 - **Long texts.** The title wraps to 2 lines and the message to 3. Longer text is shortened at a word boundary, never in the middle of a word.
-- **Accessibility.** VoiceOver and TalkBack announce every toast, and it stays at least 5 seconds while a screen reader is on. Text follows Dynamic Type and the font scale, capped so the pill still fits. With Reduce Motion on iOS the pill fades instead of sliding; with "Remove animations" on Android it appears without animation.
-- **One at a time.** A new toast replaces the one on screen in place. Tap or swipe up to close it. A loading toast ignores touches, so the screen under it stays usable.
+- **Accessibility.** VoiceOver and TalkBack announce every toast and every update, and the action button is reachable on its own. A toast stays at least 5 seconds while a screen reader is on, 10 with an action. Text follows Dynamic Type and the font scale, capped so the pill still fits. With Reduce Motion on iOS the pill fades instead of sliding; with "Remove animations" on Android it appears without animation.
+- **Predictable.** One toast at a time: a new one replaces the toast on screen in place, or waits with `queue: true`. Tap or swipe to close. A loading toast lets touches through, so the screen under it stays usable.
 
 ## Migration
 
@@ -54,7 +60,7 @@ Remove `burnt`, [install](#installation) this library, then:
 + dismissAll();
 ```
 
-`preset: 'done'` becomes `'success'`, `duration` stays in seconds, and the calls return nothing instead of a promise. [Migrating from burnt](docs/migrating-from-burnt.md) maps every option and lists what is not supported.
+`preset: 'done'` becomes `'success'`, `duration` stays in seconds, and the calls return the toast id instead of a promise. [Migrating from burnt](docs/migrating-from-burnt.md) maps every option and lists what is not supported.
 
 ## Installation
 
@@ -70,7 +76,12 @@ Rebuild the native app after installing. With Expo, install with `npx expo insta
 ## Usage
 
 ```tsx
-import { dismissAll, showLoading, showToast } from 'react-native-better-toasts';
+import {
+  showToast,
+  toastPromise,
+  updateToast,
+  showLoading,
+} from 'react-native-better-toasts';
 
 showToast({ title: 'Changes saved', haptic: 'success' });
 
@@ -81,24 +92,38 @@ showToast({
   haptic: 'error',
 });
 
-async function upload() {
-  showLoading({ title: 'Uploading…', timeout: 30 });
-  try {
-    await sendFile();
-    showToast({ title: 'Uploaded' }); // replaces the spinner
-  } catch {
-    dismissAll();
-  }
-}
+// An action button
+showToast({
+  title: 'Meal deleted',
+  preset: 'none',
+  action: { label: 'Undo', onPress: restoreMeal },
+});
+
+// A spinner that turns into the result, in place
+await toastPromise(uploadPhoto(), {
+  loading: 'Uploading…',
+  success: 'Photo uploaded',
+  error: (e) => ({ title: 'Upload failed', message: String(e) }),
+});
+
+// Or by hand, with progress
+const id = showLoading({ title: 'Uploading photos', message: '0 of 4', timeout: 60 });
+updateToast(id, { message: '1 of 4' });
+updateToast(id, { title: 'Photos uploaded', message: undefined, preset: 'success' });
 ```
 
-The calls are synchronous and safe from any screen, including inside native modals and sheets. They never throw: without the native module, for example in Jest, they do nothing.
+The calls are synchronous (except `toastPromise`) and safe from any screen, including inside native modals and sheets. They never throw: without the native module, for example in Jest, they do nothing.
 
-| Function | Options |
+| Function | |
 | --- | --- |
-| `showToast(options)` | `title`, optional `message`, `preset` (`'success'` by default, `'error'`, `'none'`), `haptic` (`'none'` by default, `'success'`, `'error'`, `'warning'`), `duration` in seconds (3, or 4 with a message; 1 to 30) |
-| `showLoading(options)` | `title`, optional `message`, required `timeout` in seconds (at most 120) |
-| `dismissAll()` | Hides the toast or spinner on screen |
+| `showToast(options)` | Shows a toast, returns its id. `title`, `message`, `preset` (`'success'`, `'error'`, `'none'`), `haptic`, `duration`, `action`, `onPress`, `onDismiss`, `position`, `queue`, `icon`, `tint`, `material`, `id` |
+| `showLoading(options)` | Shows a spinner, returns its id. Required `timeout` in seconds (at most 120) |
+| `updateToast(id, update)` | Changes a toast on screen or in the queue, in place |
+| `toastPromise(promise, messages)` | Spinner while pending, then success or error in the same toast |
+| `dismissToast(id)`, `dismissAll()` | Hide one toast, or the toast on screen and the queue |
+| `configure(defaults)` | App-wide `position`, `tint`, `material`, `haptic`, `queue` |
+
+Every option, default and limit is in the [API reference](docs/api.md).
 
 ## Documentation
 
@@ -106,11 +131,11 @@ The calls are synchronous and safe from any screen, including inside native moda
 | --- | --- |
 | [API reference](docs/api.md) | Every function, option, default and limit, and how replacing and dismissing work |
 | [Migrating from burnt](docs/migrating-from-burnt.md) | Every option of `Burnt.toast` and `Burnt.alert`, and what is not supported |
-| [Testing with Jest](docs/testing.md) | Mocking the module and asserting on calls |
+| [Testing](docs/testing.md) | Mocking the module in Jest, simulating taps and dismissals, end-to-end tests with Maestro |
 | [Limitations](docs/limitations.md) | Known platform constraints |
 | [Troubleshooting](docs/troubleshooting.md) | Expo Go, toasts that never show, Nitro version mismatches |
 | [Architecture](ARCHITECTURE.md) | Windows, threading, text fitting, accessibility and motion on each platform |
-| [Example app](./example) | Every variant, a native modal, light and dark mode |
+| [Example app](./example) | Every feature, a native modal, light and dark mode, and the Maestro flows |
 
 ## Contributing
 

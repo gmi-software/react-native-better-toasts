@@ -1,0 +1,17 @@
+appId: com.gmisoftware.bettertoasts.example
+name: Swiping a toast away closes it
+---
+- launchApp:
+    stopApp: true
+- tapOn:
+    id: error
+- assertVisible: ".*Coś poszło nie tak.*"
+- swipe:
+    from: ".*Coś poszło nie tak.*"
+    direction: UP
+- extendedWaitUntil:
+    notVisible: ".*Coś poszło nie tak.*"
+    timeout: 3000
+- assertVisible:
+    id: event-log
+    text: .*error:swipe.*

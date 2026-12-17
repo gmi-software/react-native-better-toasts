@@ -18,16 +18,39 @@ public extension NativeToastOptions {
   /**
    * Create a new instance of `NativeToastOptions`.
    */
-  init(title: String, message: String?, preset: NativeToastPreset, haptic: NativeToastHaptic, duration: Double) {
-    self.init(std.string(title), { () -> bridge.std__optional_std__string_ in
+  init(id: String, title: String, message: String?, preset: NativeToastPreset, haptic: NativeToastHaptic, duration: Double, position: NativeToastPosition, material: NativeToastMaterial, actionLabel: String?, iconName: String?, tint: Double?) {
+    self.init(std.string(id), std.string(title), { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = message {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
       } else {
         return .init()
       }
-    }(), preset, haptic, duration)
+    }(), preset, haptic, duration, position, material, { () -> bridge.std__optional_std__string_ in
+      if let __unwrappedValue = actionLabel {
+        return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_std__string_ in
+      if let __unwrappedValue = iconName {
+        return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = tint {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }())
   }
 
+  @inline(__always)
+  var id: String {
+    return String(self.__id)
+  }
+  
   @inline(__always)
   var title: String {
     return String(self.__title)
@@ -58,5 +81,51 @@ public extension NativeToastOptions {
   @inline(__always)
   var duration: Double {
     return self.__duration
+  }
+  
+  @inline(__always)
+  var position: NativeToastPosition {
+    return self.__position
+  }
+  
+  @inline(__always)
+  var material: NativeToastMaterial {
+    return self.__material
+  }
+  
+  @inline(__always)
+  var actionLabel: String? {
+    return { () -> String? in
+      if bridge.has_value_std__optional_std__string_(self.__actionLabel) {
+        let __unwrapped = bridge.get_std__optional_std__string_(self.__actionLabel)
+        return String(__unwrapped)
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var iconName: String? {
+    return { () -> String? in
+      if bridge.has_value_std__optional_std__string_(self.__iconName) {
+        let __unwrapped = bridge.get_std__optional_std__string_(self.__iconName)
+        return String(__unwrapped)
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var tint: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__tint) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__tint)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
   }
 }

@@ -18,7 +18,8 @@ import com.facebook.proguard.annotations.DoNotStrip
 enum class NativeToastPreset(@DoNotStrip @Keep val value: Int) {
   SUCCESS(0),
   ERROR(1),
-  NONE(2);
+  NONE(2),
+  LOADING(3);
 
   companion object
 }

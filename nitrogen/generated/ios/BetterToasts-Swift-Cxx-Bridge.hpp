@@ -10,6 +10,12 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridBetterToastsSpec` to properly resolve imports.
 namespace margelo::nitro::bettertoasts { class HybridBetterToastsSpec; }
+// Forward declaration of `NativeToastDismissReason` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastDismissReason; }
+// Forward declaration of `NativeToastEventType` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { enum class NativeToastEventType; }
+// Forward declaration of `NativeToastEvent` to properly resolve imports.
+namespace margelo::nitro::bettertoasts { struct NativeToastEvent; }
 
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridBetterToastsSpec_cxx` to properly resolve imports.
@@ -17,8 +23,12 @@ namespace BetterToasts { class HybridBetterToastsSpec_cxx; }
 
 // Include C++ defined types
 #include "HybridBetterToastsSpec.hpp"
+#include "NativeToastDismissReason.hpp"
+#include "NativeToastEvent.hpp"
+#include "NativeToastEventType.hpp"
 #include <NitroModules/Result.hpp>
 #include <exception>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -42,6 +52,58 @@ namespace margelo::nitro::bettertoasts::bridge::swift {
   }
   inline std::string get_std__optional_std__string_(const std::optional<std::string>& optional) noexcept {
     return optional.value();
+  }
+  
+  // pragma MARK: std::optional<double>
+  /**
+   * Specialized version of `std::optional<double>`.
+   */
+  using std__optional_double_ = std::optional<double>;
+  inline std::optional<double> create_std__optional_double_(const double& value) noexcept {
+    return std::optional<double>(value);
+  }
+  inline bool has_value_std__optional_double_(const std::optional<double>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline double get_std__optional_double_(const std::optional<double>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<NativeToastDismissReason>
+  /**
+   * Specialized version of `std::optional<NativeToastDismissReason>`.
+   */
+  using std__optional_NativeToastDismissReason_ = std::optional<NativeToastDismissReason>;
+  inline std::optional<NativeToastDismissReason> create_std__optional_NativeToastDismissReason_(const NativeToastDismissReason& value) noexcept {
+    return std::optional<NativeToastDismissReason>(value);
+  }
+  inline bool has_value_std__optional_NativeToastDismissReason_(const std::optional<NativeToastDismissReason>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline NativeToastDismissReason get_std__optional_NativeToastDismissReason_(const std::optional<NativeToastDismissReason>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::function<void(const NativeToastEvent& /* event */)>
+  /**
+   * Specialized version of `std::function<void(const NativeToastEvent&)>`.
+   */
+  using Func_void_NativeToastEvent = std::function<void(const NativeToastEvent& /* event */)>;
+  /**
+   * Wrapper class for a `std::function<void(const NativeToastEvent& / * event * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeToastEvent_Wrapper final {
+  public:
+    explicit Func_void_NativeToastEvent_Wrapper(std::function<void(const NativeToastEvent& /* event */)>&& func): _function(std::make_unique<std::function<void(const NativeToastEvent& /* event */)>>(std::move(func))) {}
+    inline void call(NativeToastEvent event) const noexcept {
+      _function->operator()(event);
+    }
+  private:
+    std::unique_ptr<std::function<void(const NativeToastEvent& /* event */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeToastEvent create_Func_void_NativeToastEvent(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeToastEvent_Wrapper wrap_Func_void_NativeToastEvent(Func_void_NativeToastEvent value) noexcept {
+    return Func_void_NativeToastEvent_Wrapper(std::move(value));
   }
   
   // pragma MARK: std::shared_ptr<HybridBetterToastsSpec>

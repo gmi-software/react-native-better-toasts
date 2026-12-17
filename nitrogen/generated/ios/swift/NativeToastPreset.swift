@@ -23,6 +23,8 @@ public extension NativeToastPreset {
         self = .error
       case "none":
         self = .none
+      case "loading":
+        self = .loading
       default:
         return nil
     }
@@ -39,6 +41,8 @@ public extension NativeToastPreset {
         return "error"
       case .none:
         return "none"
+      case .loading:
+        return "loading"
     }
   }
 }

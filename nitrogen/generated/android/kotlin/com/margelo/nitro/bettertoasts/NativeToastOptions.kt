@@ -20,6 +20,9 @@ import java.util.Objects
 data class NativeToastOptions(
   @DoNotStrip
   @Keep
+  val id: String,
+  @DoNotStrip
+  @Keep
   val title: String,
   @DoNotStrip
   @Keep
@@ -32,27 +35,54 @@ data class NativeToastOptions(
   val haptic: NativeToastHaptic,
   @DoNotStrip
   @Keep
-  val duration: Double
+  val duration: Double,
+  @DoNotStrip
+  @Keep
+  val position: NativeToastPosition,
+  @DoNotStrip
+  @Keep
+  val material: NativeToastMaterial,
+  @DoNotStrip
+  @Keep
+  val actionLabel: String?,
+  @DoNotStrip
+  @Keep
+  val iconName: String?,
+  @DoNotStrip
+  @Keep
+  val tint: Double?
 ) {
   /* primary constructor */
 
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is NativeToastOptions) return false
-    return Objects.deepEquals(this.title, other.title)
+    return Objects.deepEquals(this.id, other.id)
+      && Objects.deepEquals(this.title, other.title)
       && Objects.deepEquals(this.message, other.message)
       && Objects.deepEquals(this.preset, other.preset)
       && Objects.deepEquals(this.haptic, other.haptic)
       && Objects.deepEquals(this.duration, other.duration)
+      && Objects.deepEquals(this.position, other.position)
+      && Objects.deepEquals(this.material, other.material)
+      && Objects.deepEquals(this.actionLabel, other.actionLabel)
+      && Objects.deepEquals(this.iconName, other.iconName)
+      && Objects.deepEquals(this.tint, other.tint)
   }
 
   override fun hashCode(): Int {
     return arrayOf<Any?>(
+      id,
       title,
       message,
       preset,
       haptic,
-      duration
+      duration,
+      position,
+      material,
+      actionLabel,
+      iconName,
+      tint
     ).contentDeepHashCode()
   }
 
@@ -64,8 +94,8 @@ data class NativeToastOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(title: String, message: String?, preset: NativeToastPreset, haptic: NativeToastHaptic, duration: Double): NativeToastOptions {
-      return NativeToastOptions(title, message, preset, haptic, duration)
+    private fun fromCpp(id: String, title: String, message: String?, preset: NativeToastPreset, haptic: NativeToastHaptic, duration: Double, position: NativeToastPosition, material: NativeToastMaterial, actionLabel: String?, iconName: String?, tint: Double?): NativeToastOptions {
+      return NativeToastOptions(id, title, message, preset, haptic, duration, position, material, actionLabel, iconName, tint)
     }
   }
 }

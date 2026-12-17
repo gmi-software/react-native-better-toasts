@@ -25,7 +25,12 @@
     "ios/**/*.swift",
     "*.podspec",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "!ios/Tests",
+    "!ios/Package.swift",
+    "!android/src/test",
+    "!ios/.build",
+    "!android/build"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -91,7 +96,10 @@
     ],
     "globals": {
       "__DEV__": true
-    }
+    },
+    "setupFiles": [
+      "<rootDir>/jest.setup.js"
+    ]
   },
   "prettier": {
     "quoteProps": "consistent",

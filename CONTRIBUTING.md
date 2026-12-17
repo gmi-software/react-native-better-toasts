@@ -19,6 +19,13 @@ Thank you for your interest in contributing!
    bun run build       # react-native-builder-bob -> lib/
    ```
 
+4. Native unit tests (text fitting):
+
+   ```bash
+   swift test --package-path ios
+   cd example/android && ./gradlew :react-native-better-toasts:testDebugUnitTest
+   ```
+
 ## The Nitro spec
 
 The native interface is declared in `src/specs/BetterToasts.nitro.ts`. After
@@ -60,6 +67,19 @@ cd .. && npx expo prebuild --platform android --no-install
 cd android && ./gradlew assembleDebug -PreactNativeArchitectures=x86_64
 ```
 
+## End-to-end tests
+
+[Maestro](https://maestro.mobile.dev) flows in `example/.maestro` cover
+showing, replacing, every dismiss reason, the action button, updates,
+`toastPromise`, the queue, the bottom position and the native modal. They run
+against a Release build (the JS bundle is embedded) in the `E2E` workflow on
+an iOS simulator and an Android emulator. Locally, with the app installed on a
+booted simulator or emulator:
+
+```bash
+maestro test example/.maestro
+```
+
 ## What to check by hand
 
 Native UI is not covered by unit tests. For a change in `ios/` or `android/`,
@@ -67,6 +87,8 @@ check on both platforms, and attach screenshots or a short video to the pull
 request:
 
 - every preset, a long title and message, the loading toast and its timeout;
+- the action button, an update in place, the bottom position with the keyboard
+  open, a custom icon and tint, glass and solid on iOS 26;
 - a toast above the native modal;
 - light and dark mode, the largest text size;
 - VoiceOver or TalkBack, Reduce Motion or "Remove animations" when you touch

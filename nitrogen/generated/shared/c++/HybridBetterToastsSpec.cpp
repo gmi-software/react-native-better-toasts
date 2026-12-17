@@ -15,8 +15,9 @@ namespace margelo::nitro::bettertoasts {
     // load custom methods/properties
     registerHybrids(this, [](Prototype& prototype) {
       prototype.registerHybridMethod("show", &HybridBetterToastsSpec::show);
-      prototype.registerHybridMethod("showLoading", &HybridBetterToastsSpec::showLoading);
+      prototype.registerHybridMethod("dismiss", &HybridBetterToastsSpec::dismiss);
       prototype.registerHybridMethod("dismissAll", &HybridBetterToastsSpec::dismissAll);
+      prototype.registerHybridMethod("setEventListener", &HybridBetterToastsSpec::setEventListener);
     });
   }
 

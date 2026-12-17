@@ -1,0 +1,14 @@
+appId: com.gmisoftware.bettertoasts.example
+name: A toast appears and leaves after its duration
+---
+- launchApp:
+    stopApp: true
+- tapOn:
+    id: success
+- assertVisible: ".*Zapisano zmiany.*"
+- extendedWaitUntil:
+    notVisible: ".*Zapisano zmiany.*"
+    timeout: 8000
+- assertVisible:
+    id: event-log
+    text: .*success:timeout.*

@@ -1,0 +1,5 @@
+# Run all flows: maestro test example/.maestro
+flows:
+  - "*.yaml"
+executionOrder:
+  continueOnFailure: true

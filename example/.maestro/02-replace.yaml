@@ -1,0 +1,15 @@
+appId: com.gmisoftware.bettertoasts.example
+name: A new toast replaces the one on screen
+---
+- launchApp:
+    stopApp: true
+- tapOn:
+    id: success
+- assertVisible: ".*Zapisano zmiany.*"
+- tapOn:
+    id: error
+- assertVisible: ".*Coś poszło nie tak.*"
+- assertNotVisible: ".*Zapisano zmiany.*"
+- assertVisible:
+    id: event-log
+    text: .*success:replaced.*

@@ -32,6 +32,7 @@ namespace margelo::nitro::bettertoasts {
     SUCCESS      SWIFT_NAME(success) = 0,
     ERROR      SWIFT_NAME(error) = 1,
     NONE      SWIFT_NAME(none) = 2,
+    LOADING      SWIFT_NAME(loading) = 3,
   } CLOSED_ENUM;
 
 } // namespace margelo::nitro::bettertoasts
@@ -47,6 +48,7 @@ namespace margelo::nitro {
         case hashString("success"): return margelo::nitro::bettertoasts::NativeToastPreset::SUCCESS;
         case hashString("error"): return margelo::nitro::bettertoasts::NativeToastPreset::ERROR;
         case hashString("none"): return margelo::nitro::bettertoasts::NativeToastPreset::NONE;
+        case hashString("loading"): return margelo::nitro::bettertoasts::NativeToastPreset::LOADING;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum NativeToastPreset - invalid value!");
       }
@@ -56,6 +58,7 @@ namespace margelo::nitro {
         case margelo::nitro::bettertoasts::NativeToastPreset::SUCCESS: return JSIConverter<std::string>::toJSI(runtime, "success");
         case margelo::nitro::bettertoasts::NativeToastPreset::ERROR: return JSIConverter<std::string>::toJSI(runtime, "error");
         case margelo::nitro::bettertoasts::NativeToastPreset::NONE: return JSIConverter<std::string>::toJSI(runtime, "none");
+        case margelo::nitro::bettertoasts::NativeToastPreset::LOADING: return JSIConverter<std::string>::toJSI(runtime, "loading");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert NativeToastPreset to JS - invalid value: "
                                     + std::to_string(static_cast<int>(arg)) + "!");
@@ -70,6 +73,7 @@ namespace margelo::nitro {
         case hashString("success"):
         case hashString("error"):
         case hashString("none"):
+        case hashString("loading"):
           return true;
         default:
           return false;

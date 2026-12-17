@@ -1,0 +1,20 @@
+appId: com.gmisoftware.bettertoasts.example
+name: Toasts show above a native modal
+---
+- launchApp:
+    stopApp: true
+- tapOn:
+    id: open-modal
+- assertVisible: Natywny modal
+- tapOn:
+    id: action
+- assertVisible: ".*Usunięto posiłek.*"
+- tapOn: Cofnij
+- extendedWaitUntil:
+    notVisible: ".*Usunięto posiłek.*"
+    timeout: 3000
+- tapOn:
+    id: close-modal
+- assertVisible:
+    id: event-log
+    text: .*action:undo.*

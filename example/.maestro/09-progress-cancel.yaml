@@ -1,0 +1,23 @@
+appId: com.gmisoftware.bettertoasts.example
+name: Progress updates keep the spinner, and Cancel works
+---
+- launchApp:
+    stopApp: true
+- tapOn:
+    id: progress
+- assertVisible: ".*Wysyłanie zdjęć.*"
+- extendedWaitUntil:
+    visible: ".*1 z 4.*"
+    timeout: 3000
+- tapOn: Anuluj
+- extendedWaitUntil:
+    notVisible: ".*Wysyłanie zdjęć.*"
+    timeout: 3000
+- assertVisible:
+    id: event-log
+    text: .*progress:cancel.*progress:action.*
+- tapOn:
+    id: progress
+- extendedWaitUntil:
+    visible: ".*Wysłano 4 zdjęcia.*"
+    timeout: 8000
