@@ -197,6 +197,43 @@ describe('ToastManager', () => {
     })
   })
 
+  describe('review fixes', () => {
+    it('never generates an id that an explicit one already uses', () => {
+      manager.show({ id: 'toast-2', title: 'explicit', queue: true })
+      const generated = manager.show({ title: 'generated', queue: true })
+      expect(generated).not.toBe('toast-2')
+      expect(native.shown).toHaveLength(1)
+      native.close('timeout')
+      expect(native.last.title).toBe('generated')
+    })
+
+    it('keeps onDismiss when the same id is shown again without one', () => {
+      const onDismiss = jest.fn()
+      manager.showLoading({ id: 'sync', title: 'a', timeout: 30, onDismiss })
+      manager.show({ id: 'sync', title: 'Zapisano' })
+      native.close('timeout')
+      expect(onDismiss).toHaveBeenCalledTimes(1)
+      expect(onDismiss).toHaveBeenCalledWith('timeout')
+    })
+
+    it('keeps the defaults a toast started with when it is updated', () => {
+      manager.configure({ tint: '#ff0000' })
+      const id = manager.show({ title: 'a' })
+      manager.configure({ tint: '#0000ff' })
+      manager.update(id, { title: 'b' })
+      expect(native.last.tint).toBe(0xffff0000)
+      manager.show({ title: 'c' })
+      expect(native.last.tint).toBe(0xff0000ff)
+    })
+
+    it('drops the old duration when a toast becomes a spinner and back', () => {
+      const id = manager.show({ title: 'a', duration: 30 })
+      manager.update(id, { loading: true, timeout: 60 })
+      manager.update(id, { loading: false, title: 'Gotowe' })
+      expect(native.last.duration).toBe(3)
+    })
+  })
+
   describe('queue', () => {
     it('waits for the toast on screen when queue is set', () => {
       manager.show({ title: '1' })

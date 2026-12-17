@@ -40,7 +40,7 @@ A replacement for **[burnt](https://github.com/nandorojo/burnt)**: an iOS-style 
 - **Looks native.** Liquid Glass on iOS 26, the familiar pill on older iOS, Material 3 on Android. Your accent color and an SF Symbol or drawable when you need them, nothing more.
 - **Long texts.** The title wraps to 2 lines and the message to 3. Longer text is shortened at a word boundary, never in the middle of a word.
 - **Accessibility.** VoiceOver and TalkBack announce every toast and every update, and the action button is reachable on its own. A toast stays at least 5 seconds while a screen reader is on, 10 with an action. Text follows Dynamic Type and the font scale, capped so the pill still fits. With Reduce Motion on iOS the pill fades instead of sliding; with "Remove animations" on Android it appears without animation.
-- **Predictable.** One toast at a time: a new one replaces the toast on screen in place, or waits with `queue: true`. Tap or swipe to close. A loading toast lets touches through, so the screen under it stays usable.
+- **Predictable.** One toast at a time: a new one replaces the toast on screen in place, or waits with `queue: true`. Tap or swipe to close. A loading toast without an action lets touches through, so the screen under it stays usable.
 
 ## Migration
 
@@ -112,7 +112,7 @@ updateToast(id, { message: '1 of 4' });
 updateToast(id, { title: 'Photos uploaded', message: undefined, preset: 'success' });
 ```
 
-The calls are synchronous (except `toastPromise`) and safe from any screen, including inside native modals and sheets. They never throw: without the native module, for example in Jest, they do nothing.
+The calls are synchronous (except `toastPromise`) and safe from any screen, including inside native modals and sheets. The synchronous calls never throw: without the native module, for example in Jest, they do nothing. `toastPromise` resolves or rejects like the promise it wraps, so handle its rejection as you would the original call's.
 
 | Function | |
 | --- | --- |

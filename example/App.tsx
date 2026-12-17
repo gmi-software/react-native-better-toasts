@@ -30,10 +30,17 @@ type Log = (entry: string) => void
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-function makeDemos(log: Log, focusInput: () => void): Demo[] {
+/**
+ * `pace` stretches every delay and duration. End-to-end tests run with
+ * pace 3: a CI simulator needs seconds to read the screen, longer than some
+ * stages of these demos last at normal speed.
+ */
+function makeDemos(log: Log, focusInput: () => void, pace: number): Demo[] {
   // Every toast reports how it left the screen, so e2e tests can check it.
   const dismissed = (name: string) => (reason: ToastDismissReason) =>
     log(`${name}:${reason}`)
+  const s = (seconds: number) => seconds * pace
+  const ms = (milliseconds: number) => milliseconds * pace
 
   return [
     {
@@ -43,6 +50,7 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
         showToast({
           title: 'Zapisano zmiany',
           haptic: 'success',
+          duration: s(3),
           onDismiss: dismissed('success'),
         }),
     },
@@ -55,6 +63,7 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
           message: 'Spróbuj ponownie za chwilę',
           preset: 'error',
           haptic: 'error',
+          duration: s(4),
           onDismiss: dismissed('error'),
         }),
     },
@@ -80,7 +89,10 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
       label: 'Loading → sukces',
       testID: 'loading',
       run: () => {
-        const id = showLoading({ title: 'Zapisywanie pomiarów…', timeout: 20 })
+        const id = showLoading({
+          title: 'Zapisywanie pomiarów…',
+          timeout: s(20),
+        })
         setTimeout(
           () =>
             updateToast(id, {
@@ -88,8 +100,9 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
               message: 'Wyniki znajdziesz w zakładce Postępy',
               preset: 'success',
               haptic: 'success',
+              duration: s(4),
             }),
-          3000
+          ms(3000)
         )
       },
     },
@@ -100,7 +113,7 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
         showLoading({
           title: 'Łączenie z wagą',
           message: 'To może potrwać kilka sekund',
-          timeout: 4,
+          timeout: s(4),
           onDismiss: dismissed('loading-timeout'),
         }),
     },
@@ -111,7 +124,7 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
         showToast({ title: 'Pierwszy', onDismiss: dismissed('burst-1') })
         setTimeout(() => showToast({ title: 'Drugi', preset: 'none' }), 500)
         setTimeout(
-          () => showToast({ title: 'Trzeci', preset: 'error' }),
+          () => showToast({ title: 'Trzeci', preset: 'error', duration: s(3) }),
           1000
         )
       },
@@ -124,6 +137,7 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
           title: 'Usunięto posiłek',
           message: 'Owsianka z owocami',
           preset: 'none',
+          duration: s(6),
           action: { label: 'Cofnij', onPress: () => log('action:undo') },
           onDismiss: dismissed('action'),
         }),
@@ -132,11 +146,17 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
       label: 'Promise → sukces',
       testID: 'promise',
       run: () => {
-        toastPromise(wait(2000).then(() => 3), {
-          loading: 'Zapisywanie pomiarów…',
-          success: (count) => `Zapisano ${count} pomiary`,
-          error: 'Nie udało się zapisać',
-        }).then(
+        toastPromise(
+          wait(ms(2000)).then(() => 3),
+          {
+            loading: 'Zapisywanie pomiarów…',
+            success: (count) => ({
+              title: `Zapisano ${count} pomiary`,
+              duration: s(3),
+            }),
+            error: 'Nie udało się zapisać',
+          }
+        ).then(
           () => log('promise:resolved'),
           () => log('promise:rejected')
         )
@@ -147,7 +167,7 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
       testID: 'promise-error',
       run: () => {
         toastPromise(
-          wait(2000).then(() => {
+          wait(ms(2000)).then(() => {
             throw new Error('Brak połączenia z serwerem')
           }),
           {
@@ -156,6 +176,7 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
             error: (error) => ({
               title: 'Synchronizacja nieudana',
               message: (error as Error).message,
+              duration: s(4),
             }),
           }
         ).catch(() => log('promise-error:rejected'))
@@ -170,7 +191,7 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
         const id = showLoading({
           title: 'Wysyłanie zdjęć',
           message: '0 z 4',
-          timeout: 30,
+          timeout: s(30),
           action: {
             label: 'Anuluj',
             onPress: () => {
@@ -192,8 +213,9 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
             message: undefined,
             preset: 'success',
             action: undefined,
+            duration: s(3),
           })
-        }, 900)
+        }, ms(900))
       },
     },
     {
@@ -204,6 +226,7 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
           title: 'Nowa wiadomość od dietetyka',
           message: 'Stuknij, aby otworzyć czat',
           icon: { ios: 'bubble.left.fill', android: 'sym_action_chat' },
+          duration: s(4),
           onPress: () => log('press:open-chat'),
           onDismiss: dismissed('press'),
         }),
@@ -216,6 +239,7 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
           title: 'Dodano do listy zakupów',
           message: 'Jogurt naturalny, 2 szt.',
           position: 'bottom',
+          duration: s(6),
           action: { label: 'Pokaż', onPress: () => log('bottom:show') },
           onDismiss: dismissed('bottom'),
         }),
@@ -230,9 +254,9 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
             showToast({
               title: 'Notatka zapisana',
               position: 'bottom',
-              duration: 5,
+              duration: s(5),
             }),
-          700
+          ms(700)
         )
       },
     },
@@ -244,7 +268,7 @@ function makeDemos(log: Log, focusInput: () => void): Demo[] {
           showToast({
             title: `Krok ${step} z 3`,
             preset: step === 3 ? 'success' : 'none',
-            duration: 1.5,
+            duration: s(1.5),
             queue: true,
             onDismiss: dismissed(`queue-${step}`),
           })
@@ -299,6 +323,7 @@ export default function App() {
   const dark = useColorScheme() === 'dark'
   const [modal, setModal] = useState(false)
   const [events, setEvents] = useState<string[]>([])
+  const [testPace, setTestPace] = useState(false)
   const input = useRef<TextInput>(null)
   const theme = dark ? darkTheme : lightTheme
 
@@ -307,8 +332,8 @@ export default function App() {
     []
   )
   const demos = useMemo(
-    () => makeDemos(log, () => input.current?.focus()),
-    [log]
+    () => makeDemos(log, () => input.current?.focus(), testPace ? 3 : 1),
+    [log, testPace]
   )
 
   return (
@@ -325,6 +350,16 @@ export default function App() {
         <Text testID="event-log" style={[styles.log, theme.muted]}>
           {events.length ? events.join(' · ') : 'Brak zdarzeń'}
         </Text>
+        <Pressable
+          testID="test-pace"
+          accessibilityRole="switch"
+          accessibilityState={{ checked: testPace }}
+          onPress={() => setTestPace((value) => !value)}
+        >
+          <Text style={[styles.log, theme.muted]}>
+            Tempo testów (×3): {testPace ? 'wł.' : 'wył.'}
+          </Text>
+        </Pressable>
         <DemoButtons items={demos} />
         <TextInput
           ref={input}
@@ -360,9 +395,14 @@ export default function App() {
           </Text>
           <DemoButtons
             items={demos.filter((demo) =>
-              ['success', 'error', 'long', 'loading', 'action', 'bottom'].includes(
-                demo.testID
-              )
+              [
+                'success',
+                'error',
+                'long',
+                'loading',
+                'action',
+                'bottom',
+              ].includes(demo.testID)
             )}
           />
           <Pressable

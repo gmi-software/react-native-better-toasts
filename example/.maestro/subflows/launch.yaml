@@ -1,0 +1,20 @@
+appId: com.gmisoftware.bettertoasts.example
+---
+# Starts the app fresh. A cold CI emulator sometimes shows a system
+# "isn't responding" dialog over it; close it before the test starts.
+- launchApp:
+    stopApp: true
+- runFlow:
+    when:
+      visible: ".*isn.t responding.*"
+    commands:
+      - tapOn: Wait
+- extendedWaitUntil:
+    visible:
+      id: success
+    timeout: 15000
+# Stretch every demo's delays and durations: reading the screen on a CI
+# simulator takes seconds, longer than some stages last at normal speed.
+- tapOn:
+    id: test-pace
+- assertVisible: ".*Tempo testów.*wł.*"

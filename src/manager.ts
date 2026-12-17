@@ -25,6 +25,11 @@ type Entry = Content & {
    * the replaced one, which may still be on its way.
    */
   key: string
+  /**
+   * The app-wide defaults when this showing started, so a later
+   * `configure()` does not change a toast that is already active.
+   */
+  defaults: ToastDefaults
 }
 
 /**
@@ -120,12 +125,23 @@ export class ToastManager {
   }
 
   private add(content: Content): string {
-    const id = clean(content.options?.id) || `toast-${++this.counter}`
+    const id = clean(content.options?.id) || this.generateId()
 
     const existing = this.live(id)
     if (existing) {
-      // Same id again: update the toast on screen or in the queue.
-      const next: Entry = { ...content, id, key: existing.key }
+      // Same id again: update the toast on screen or in the queue. The
+      // showing goes on, so it keeps its `onDismiss` unless a new one is set.
+      const options = {
+        ...content.options,
+        onDismiss: content.options.onDismiss ?? existing.options.onDismiss,
+      }
+      const next = {
+        ...content,
+        options,
+        id,
+        key: existing.key,
+        defaults: { ...this.defaults },
+      } as Entry
       const resolved = this.resolve(next)
       if (!resolved) return id
       this.entries.set(existing.key, next)
@@ -133,7 +149,12 @@ export class ToastManager {
       return id
     }
 
-    const entry: Entry = { ...content, id, key: `${id}#${++this.counter}` }
+    const entry: Entry = {
+      ...content,
+      id,
+      key: `${id}#${++this.counter}`,
+      defaults: { ...this.defaults },
+    }
     const resolved = this.resolve(entry)
     if (!resolved) return id
     this.entries.set(entry.key, entry)
@@ -144,6 +165,15 @@ export class ToastManager {
     } else {
       this.present(entry.key, resolved)
     }
+    return id
+  }
+
+  /** A generated id that no active toast uses, even one with an explicit id. */
+  private generateId(): string {
+    let id: string
+    do {
+      id = `toast-${++this.counter}`
+    } while (this.live(id))
     return id
   }
 
@@ -199,8 +229,8 @@ export class ToastManager {
 
   private resolve(entry: Entry): NativeToastOptions | null {
     return entry.kind === 'loading'
-      ? resolveLoadingOptions(entry.key, entry.options, this.defaults)
-      : resolveToastOptions(entry.key, entry.options, this.defaults)
+      ? resolveLoadingOptions(entry.key, entry.options, entry.defaults)
+      : resolveToastOptions(entry.key, entry.options, entry.defaults)
   }
 
   private native(): BetterToasts | null {
@@ -226,10 +256,14 @@ function applyUpdate(entry: Entry, patch: ToastUpdate): Entry {
       : loading === true
 
   if (spinner) {
-    const previous = entry.options as Partial<LoadingOptions>
+    // A toast that becomes a spinner drops its duration, so the result after
+    // the spinner gets a fresh one.
+    const previous: Partial<LoadingOptions> =
+      entry.kind === 'toast' ? withoutDuration(entry.options) : entry.options
     return {
       id: entry.id,
       key: entry.key,
+      defaults: entry.defaults,
       kind: 'loading',
       options: {
         ...previous,
@@ -246,9 +280,17 @@ function applyUpdate(entry: Entry, patch: ToastUpdate): Entry {
   return {
     id: entry.id,
     key: entry.key,
+    defaults: entry.defaults,
     kind: 'toast',
     options: { ...base, ...changes },
   }
+}
+
+function withoutDuration(
+  options: ToastOptions
+): Omit<ToastOptions, 'duration'> {
+  const { duration: _duration, ...rest } = options
+  return rest
 }
 
 function withoutTimeout(options: LoadingOptions): ToastOptions {

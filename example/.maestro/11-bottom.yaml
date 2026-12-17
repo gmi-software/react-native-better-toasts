@@ -1,8 +1,7 @@
 appId: com.gmisoftware.bettertoasts.example
 name: A bottom toast works, also with the keyboard open
 ---
-- launchApp:
-    stopApp: true
+- runFlow: subflows/launch.yaml
 - tapOn:
     id: bottom
 - assertVisible: ".*Dodano do listy zakupów.*"
@@ -14,4 +13,3 @@ name: A bottom toast works, also with the keyboard open
     id: bottom-keyboard
 - assertVisible: ".*Notatka zapisana.*"
 - takeScreenshot: bottom-keyboard
-- hideKeyboard

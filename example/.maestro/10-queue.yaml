@@ -1,21 +1,20 @@
 appId: com.gmisoftware.bettertoasts.example
 name: Queued toasts are shown one after another
 ---
-- launchApp:
-    stopApp: true
+- runFlow: subflows/launch.yaml
 - tapOn:
     id: queue
 - assertVisible: ".*Krok 1 z 3.*"
 - assertNotVisible: ".*Krok 2 z 3.*"
 - extendedWaitUntil:
     visible: ".*Krok 2 z 3.*"
-    timeout: 5000
+    timeout: 15000
 - extendedWaitUntil:
     visible: ".*Krok 3 z 3.*"
-    timeout: 5000
+    timeout: 15000
 - extendedWaitUntil:
     notVisible: ".*Krok 3 z 3.*"
-    timeout: 5000
+    timeout: 15000
 - assertVisible:
     id: event-log
     text: .*queue-1:timeout.*queue-2:timeout.*queue-3:timeout.*

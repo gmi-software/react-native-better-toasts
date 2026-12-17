@@ -1,12 +1,11 @@
 appId: com.gmisoftware.bettertoasts.example
 name: A loading toast turns into a success toast in place
 ---
-- launchApp:
-    stopApp: true
+- runFlow: subflows/launch.yaml
 - tapOn:
     id: loading
 - assertVisible: ".*Zapisywanie pomiarów….*"
 - extendedWaitUntil:
     visible: ".*Pomiary zapisane.*"
-    timeout: 6000
+    timeout: 18000
 - assertNotVisible: ".*Zapisywanie pomiarów….*"

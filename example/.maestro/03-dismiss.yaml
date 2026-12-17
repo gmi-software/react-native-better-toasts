@@ -1,8 +1,7 @@
 appId: com.gmisoftware.bettertoasts.example
 name: dismissAll hides the toast, a loading toast times out
 ---
-- launchApp:
-    stopApp: true
+- runFlow: subflows/launch.yaml
 - tapOn:
     id: error
 - assertVisible: ".*Coś poszło nie tak.*"
@@ -10,7 +9,7 @@ name: dismissAll hides the toast, a loading toast times out
     id: dismiss
 - extendedWaitUntil:
     notVisible: ".*Coś poszło nie tak.*"
-    timeout: 3000
+    timeout: 10000
 - assertVisible:
     id: event-log
     text: .*error:programmatic.*
@@ -19,7 +18,7 @@ name: dismissAll hides the toast, a loading toast times out
 - assertVisible: ".*Łączenie z wagą.*"
 - extendedWaitUntil:
     notVisible: ".*Łączenie z wagą.*"
-    timeout: 9000
+    timeout: 27000
 - assertVisible:
     id: event-log
     text: .*loading-timeout:timeout.*

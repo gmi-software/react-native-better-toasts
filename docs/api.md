@@ -18,9 +18,9 @@ import {
 
 Every function is synchronous except `toastPromise`. They can be called from
 any screen, including screens inside native modals and sheets; the work is
-forwarded to the main thread. They never throw: without the native module, for
-example in Jest, nothing is shown and `onDismiss` is called with
-`'unavailable'`.
+forwarded to the main thread. The synchronous functions never throw: without
+the native module, for example in Jest, nothing is shown and `onDismiss` is
+called with `'unavailable'`. `toastPromise` rejects when its promise rejects.
 
 ## `showToast(options: ToastOptions): string`
 
@@ -140,9 +140,10 @@ Shows a toast with a spinner and returns its id. It stays until the first of:
 
 `id`, `action`, `onDismiss`, `position`, `queue`, `haptic`, `tint` and
 `material` work as for `showToast`. A loading toast cannot be tapped or swiped
-away and lets touches through to the screen under it, so a spinner that
-outlives its task never blocks the app. With an `action` (for example
-"Cancel"), only the button takes touches.
+away. Without an action it lets touches through to the screen under it, so a
+spinner that outlives its task never blocks the app. With an `action` (for
+example "Cancel"), on iOS only the button takes touches; on Android the whole
+pill and its window margin do (see [Limitations](limitations.md)).
 
 ## `updateToast(id: string, update: ToastUpdate): boolean`
 

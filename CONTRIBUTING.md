@@ -23,6 +23,7 @@ Thank you for your interest in contributing!
 
    ```bash
    swift test --package-path ios
+   (cd example && npx expo prebuild --platform android --no-install)
    cd example/android && ./gradlew :react-native-better-toasts:testDebugUnitTest
    ```
 

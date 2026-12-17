@@ -32,7 +32,11 @@ export async function toastPromise<T>(
   const settle = (patch: ToastUpdate) => {
     // The spinner may be gone already (replaced, or its timeout ran out):
     // show the result as a new toast then.
-    if (!manager.update(id, patch)) {
+    if (manager.update(id, patch)) return
+    if (manager.isActive(id)) {
+      // The result has no text to show: just end the spinner.
+      manager.dismiss(id)
+    } else {
       manager.show({
         ...(patch as ToastOptions),
         id,

@@ -28,7 +28,7 @@ the iOS build with it.
 | `preset: 'custom'`, `icon`  | `icon: { ios, android }`   | SF Symbol on iOS, drawable on Android; color with `tint` |
 | `haptic`                    | `haptic`                   | Same values. Now also on Android                         |
 | `duration`                  | `duration`                 | Seconds, clamped to 1–30. Default 3, or 4 with a message |
-| `shouldDismissByDrag`       | always on                  | Tap or swipe up                                          |
+| `shouldDismissByDrag`       | always on                  | Tap, or swipe up (top) / down (bottom)                   |
 | `from: 'top' \| 'bottom'`   | `position`                 | `'bottom'` also stays above the keyboard                 |
 | `layout`                    | not supported              | Sizes follow Dynamic Type and the font scale             |
 | returns `Promise<void>`     | returns the toast id       | Drop any `await`; use the id with `updateToast`          |
@@ -46,7 +46,8 @@ the iOS build with it.
 | `Burnt.alert({ preset: 'heart' })`        | `showToast({ title, icon: { ios: 'heart.fill', android: '…' } })` |
 | `Burnt.dismissAllAlerts()`                | `dismissAll()`, which also hides toasts                 |
 
-The alert style is gone: every message is a toast at the top of the screen.
+The alert style is gone: every message is a toast, at the top of the screen
+unless it sets `position: 'bottom'`.
 
 ## What changes silently
 

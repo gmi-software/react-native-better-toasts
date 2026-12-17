@@ -115,6 +115,26 @@ describe('toastPromise', () => {
     expect(manager.isActive('save')).toBe(true)
   })
 
+  it('ends the spinner when the result has no text', async () => {
+    let dismissed: string | undefined
+    const native = {
+      show: (options: NativeToastOptions) => shown.push(options),
+      dismiss: (id: string) => {
+        dismissed = id
+      },
+      dismissAll: () => {},
+      setEventListener: () => {},
+    }
+    const local = new ToastManager(() => native as unknown as BetterToasts)
+    await toastPromise(local, Promise.resolve(), {
+      loading: 'a',
+      success: () => '  ',
+      error: 'c',
+    })
+    expect(dismissed).toBe(last().id)
+    expect(last().preset).toBe('loading')
+  })
+
   it('passes the timeout and position to the spinner', () => {
     void toastPromise(
       manager,

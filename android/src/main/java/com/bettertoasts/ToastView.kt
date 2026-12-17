@@ -646,6 +646,9 @@ internal class ToastView(
     get() = dragging
 
   private fun settle() {
+    // Clear the drag first: the presenter only resumes the timer when no
+    // drag is in progress.
+    dragging = false
     animate().withShadow(this).translationY(0f).setDuration(250).setInterpolator(ToastMotion.emphasizedDecelerate).start()
     onDragStateChange?.invoke(false)
   }

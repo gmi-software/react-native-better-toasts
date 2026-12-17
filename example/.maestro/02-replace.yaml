@@ -1,15 +1,14 @@
 appId: com.gmisoftware.bettertoasts.example
 name: A new toast replaces the one on screen
 ---
-- launchApp:
-    stopApp: true
+- runFlow: subflows/launch.yaml
+# Three toasts, 0.5 s apart: each replaces the previous one.
 - tapOn:
-    id: success
-- assertVisible: ".*Zapisano zmiany.*"
-- tapOn:
-    id: error
-- assertVisible: ".*Coś poszło nie tak.*"
-- assertNotVisible: ".*Zapisano zmiany.*"
+    id: burst
+- extendedWaitUntil:
+    visible: ".*Trzeci.*"
+    timeout: 10000
+- assertNotVisible: ".*Pierwszy.*"
 - assertVisible:
     id: event-log
-    text: .*success:replaced.*
+    text: .*burst-1:replaced.*

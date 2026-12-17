@@ -1,14 +1,13 @@
 appId: com.gmisoftware.bettertoasts.example
 name: toastPromise shows loading, then success or error
 ---
-- launchApp:
-    stopApp: true
+- runFlow: subflows/launch.yaml
 - tapOn:
     id: promise
 - assertVisible: ".*Zapisywanie pomiarów….*"
 - extendedWaitUntil:
     visible: ".*Zapisano 3 pomiary.*"
-    timeout: 6000
+    timeout: 18000
 - assertVisible:
     id: event-log
     text: .*promise:resolved.*
@@ -17,7 +16,7 @@ name: toastPromise shows loading, then success or error
 - assertVisible: ".*Synchronizacja z wagą….*"
 - extendedWaitUntil:
     visible: ".*Synchronizacja nieudana.*"
-    timeout: 6000
+    timeout: 18000
 - assertVisible: ".*Brak połączenia z serwerem.*"
 - assertVisible:
     id: event-log
