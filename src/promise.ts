@@ -29,19 +29,24 @@ export async function toastPromise<T>(
     timeout: options.timeout ?? 0,
   })
 
+  // The spinner this call showed. The app may show another toast with the
+  // same id while the promise is pending; that one must not be dismissed.
+  const spinner = manager.showingOf(id)
+
   const settle = (patch: ToastUpdate) => {
-    // The spinner may be gone already (replaced, or its timeout ran out):
-    // show the result as a new toast then.
     if (manager.update(id, patch)) return
-    if (manager.isActive(id)) {
-      // The result has no text to show: just end the spinner.
-      manager.dismiss(id)
-    } else {
+    const current = manager.showingOf(id)
+    if (current === undefined) {
+      // The spinner is gone (replaced, or its timeout ran out): show the
+      // result as a new toast.
       manager.show({
         ...(patch as ToastOptions),
         id,
         position: patch.position ?? options.position ?? loading.position,
       })
+    } else if (current === spinner) {
+      // The result has no text to show: just end the spinner.
+      manager.dismiss(id)
     }
   }
 

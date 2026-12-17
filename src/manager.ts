@@ -100,6 +100,14 @@ export class ToastManager {
     if (this.visibleKey !== null) this.native()?.dismissAll()
   }
 
+  /**
+   * Internal key of the showing with this id that is on screen or queued.
+   * Tells one showing of an id from a later one that reuses it.
+   */
+  showingOf(id: string): string | undefined {
+    return this.live(id)?.key
+  }
+
   /** Whether a toast with this id is on screen or waiting in the queue. */
   isActive(id: string): boolean {
     return this.live(id) !== undefined

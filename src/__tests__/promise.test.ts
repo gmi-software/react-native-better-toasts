@@ -146,6 +146,32 @@ describe('toastPromise', () => {
     })
   })
 
+  it('leaves a later toast that reuses the id alone on an empty result', async () => {
+    let resolve!: () => void
+    const promise = new Promise<void>((r) => (resolve = r))
+    const dismiss = jest.fn()
+    const native = {
+      show: (options: NativeToastOptions) => shown.push(options),
+      dismiss,
+      dismissAll: () => {},
+      setEventListener: () => {},
+    }
+    const local = new ToastManager(() => native as unknown as BetterToasts)
+    const result = toastPromise(
+      local,
+      promise,
+      { loading: 'a', success: () => '', error: 'c' },
+      { id: 'save' }
+    )
+    local.handleEvent({ id: last().id, type: 'dismiss', reason: 'timeout' })
+    local.show({ id: 'save', title: 'Nowszy toast' })
+    resolve()
+    await result
+    expect(dismiss).not.toHaveBeenCalled()
+    expect(last().title).toBe('Nowszy toast')
+    expect(local.isActive('save')).toBe(true)
+  })
+
   it('passes the timeout and position to the spinner', () => {
     void toastPromise(
       manager,
