@@ -140,7 +140,7 @@ export class ToastManager {
         options,
         id,
         key: existing.key,
-        defaults: { ...this.defaults },
+        defaults: existing.defaults,
       } as Entry
       const resolved = this.resolve(next)
       if (!resolved) return id

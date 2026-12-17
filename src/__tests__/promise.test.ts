@@ -115,24 +115,35 @@ describe('toastPromise', () => {
     expect(manager.isActive('save')).toBe(true)
   })
 
-  it('ends the spinner when the result has no text', async () => {
-    let dismissed: string | undefined
-    const native = {
-      show: (options: NativeToastOptions) => shown.push(options),
-      dismiss: (id: string) => {
-        dismissed = id
-      },
-      dismissAll: () => {},
-      setEventListener: () => {},
-    }
-    const local = new ToastManager(() => native as unknown as BetterToasts)
-    await toastPromise(local, Promise.resolve(), {
-      loading: 'a',
-      success: () => '  ',
-      error: 'c',
+  describe.each([
+    ['success', '', true],
+    ['success', '   ', true],
+    ['error', '', false],
+    ['error', '  \n ', false],
+  ] as const)('a %s result of %p', (_stage, text, resolves) => {
+    it('ends the spinner instead of showing an empty toast', async () => {
+      let dismissed: string | undefined
+      const native = {
+        show: (options: NativeToastOptions) => shown.push(options),
+        dismiss: (id: string) => {
+          dismissed = id
+        },
+        dismissAll: () => {},
+        setEventListener: () => {},
+      }
+      const local = new ToastManager(() => native as unknown as BetterToasts)
+      const result = toastPromise(
+        local,
+        resolves ? Promise.resolve() : Promise.reject(new Error('x')),
+        resolves
+          ? { loading: 'a', success: () => text, error: 'c' }
+          : { loading: 'a', success: 'b', error: () => ({ title: text }) }
+      )
+      await (resolves ? result : expect(result).rejects.toThrow('x'))
+      expect(dismissed).toBe(last().id)
+      expect(shown).toHaveLength(1)
+      expect(last().preset).toBe('loading')
     })
-    expect(dismissed).toBe(last().id)
-    expect(last().preset).toBe('loading')
   })
 
   it('passes the timeout and position to the spinner', () => {

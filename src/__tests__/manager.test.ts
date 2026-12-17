@@ -226,6 +226,14 @@ describe('ToastManager', () => {
       expect(native.last.tint).toBe(0xff0000ff)
     })
 
+    it('keeps the defaults a showing started with when its id is shown again', () => {
+      manager.configure({ tint: '#ff0000' })
+      manager.show({ id: 'sync', title: 'a' })
+      manager.configure({ tint: '#0000ff' })
+      manager.show({ id: 'sync', title: 'b' })
+      expect(native.last).toMatchObject({ title: 'b', tint: 0xffff0000 })
+    })
+
     it('drops the old duration when a toast becomes a spinner and back', () => {
       const id = manager.show({ title: 'a', duration: 30 })
       manager.update(id, { loading: true, timeout: 60 })
