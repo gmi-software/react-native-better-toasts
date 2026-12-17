@@ -1,156 +1,129 @@
-# react-native-better-toasts
+<img width="2170" height="725" alt="react-native-better-toasts" src="./assets/react-native-better-toasts.png" />
 
+<div align="center">
+
+**Your toasts are a plain system `Toast` on Android, and the loading spinner only exists on iOS? Show the same native pill on both platforms.**
+
+A replacement for **[burnt](https://github.com/nandorojo/burnt)**: an iOS-style pill on iOS and a Material 3 pill on Android, drawn natively through **[Nitro Modules](https://nitro.margelo.com)** in a window of their own, so they stay visible above native modals and sheets. Success, error and loading toasts, haptics, VoiceOver and TalkBack, Dynamic Type, dark mode. No third-party native dependencies.
+
+[![npm version](https://img.shields.io/npm/v/react-native-better-toasts.svg)](https://www.npmjs.com/package/react-native-better-toasts)
+[![npm downloads](https://img.shields.io/npm/dw/react-native-better-toasts.svg)](https://www.npmjs.com/package/react-native-better-toasts)
+[![GitHub stars](https://img.shields.io/github/stars/gmi-software/react-native-better-toasts?style=flat)](https://github.com/gmi-software/react-native-better-toasts/stargazers)
+[![New Architecture](https://img.shields.io/badge/New_Architecture-required-0F52FF.svg)](https://reactnative.dev/architecture/landing-page)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![CI](https://github.com/gmi-software/react-native-better-toasts/actions/workflows/ci.yml/badge.svg)](https://github.com/gmi-software/react-native-better-toasts/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/react-native-better-toasts.svg)](https://www.npmjs.com/package/react-native-better-toasts)
 
-Native toasts for React Native, built with [Nitro Modules](https://nitro.margelo.com).
+[Migration](#migration) • [Installation](#installation) • [Usage](#usage) • [Documentation](#documentation) • [Example app](./example)
 
-- **iOS:** a small pill that slides in from the top, like the system indicators.
-  SF Symbols icons, a spinner for loading, haptics through `UINotificationFeedbackGenerator`.
-  It is drawn in its own `UIWindow`, so it stays visible above native modals,
-  form sheets and bottom sheets.
-- **Android:** the same pill in Material 3 style, drawn in a small window
-  attached to the current Activity (no "draw over other apps" permission).
-  It is added above an open `Dialog`, which includes a React Native `Modal`.
-- One toast at a time: a new toast replaces the one on screen.
-- Tap or swipe up to close. A loading toast ignores touches and lets them through.
-- Accessibility: VoiceOver / TalkBack announcements, Dynamic Type / font scale
-  (capped), Reduce Motion / "Remove animations", light and dark mode.
-- Long texts: the title wraps to 2 lines and the message to 3. Text that is
-  still too long is shortened at a word boundary and ends with "…".
-- No third-party native dependencies.
+</div>
 
-## Requirements
+<div align="center">
+  <img src="./assets/montage.gif" alt="The example app on iOS and Android side by side. Both platforms show the same sequence: a success toast, an error toast with a message, a toast without an icon, a long Polish title and message shortened at a word boundary, a loading spinner replaced by a success toast, then an error toast and a spinner shown above an open native modal" width="540" />
+  <br />
+  <sub>The example app, release builds on EAS Simulator: iPhone 17 Pro with iOS 26.5, and a Pixel 9 emulator with Android 15. Both run the same script. Plays at 1.3× speed.</sub>
+</div>
 
-- React Native 0.76+ with the New Architecture (tested on Expo SDK 55 / RN 0.83.4)
-- `react-native-nitro-modules` 0.37.2 or newer. The generated code in `nitrogen/`
-  comes from nitrogen 0.37.2. When you upgrade Nitro, run `bun run codegen`
-  with the matching nitrogen version and release a new version of this package.
-- iOS 15.1+, Android minSdk 24+
+## Why
+
+| | burnt 0.13 | react-native-better-toasts |
+| --- | --- | --- |
+| Android | Wraps the system `ToastAndroid`: one line of text, no icon | The same pill as on iOS, in Material 3 style, with icon, title and message |
+| Loading spinner | `Burnt.alert` on iOS, falls back to a plain toast on Android | `showLoading` on both platforms, with a required `timeout` so it can never hang |
+| Native dependencies | SPIndicator and AlertKit on iOS | None |
+
+- **Above everything.** On iOS the pill lives in its own `UIWindow`, above native modals, form sheets and bottom sheets. On Android it is a window added above an open `Dialog`, which includes a React Native `Modal`, and needs no "draw over other apps" permission.
+- **Long texts.** The title wraps to 2 lines and the message to 3. Longer text is shortened at a word boundary, never in the middle of a word.
+- **Accessibility.** VoiceOver and TalkBack announce every toast, and it stays at least 5 seconds while a screen reader is on. Text follows Dynamic Type and the font scale, capped so the pill still fits. With Reduce Motion on iOS the pill fades instead of sliding; with "Remove animations" on Android it appears without animation.
+- **One at a time.** A new toast replaces the one on screen in place. Tap or swipe up to close it. A loading toast ignores touches, so the screen under it stays usable.
+
+## Migration
+
+Remove `burnt`, [install](#installation) this library, then:
+
+```diff
+- import * as Burnt from 'burnt';
++ import { dismissAll, showLoading, showToast } from 'react-native-better-toasts';
+
+- Burnt.toast({ title: 'Saved', preset: 'done', haptic: 'success' });
++ showToast({ title: 'Saved', preset: 'success', haptic: 'success' });
+
+- Burnt.alert({ preset: 'spinner', title: 'Uploading…', duration: 30 });
++ showLoading({ title: 'Uploading…', timeout: 30 });
+
+- Burnt.dismissAllAlerts();
++ dismissAll();
+```
+
+`preset: 'done'` becomes `'success'`, `duration` stays in seconds, and the calls return nothing instead of a promise. [Migrating from burnt](docs/migrating-from-burnt.md) maps every option and lists what is not supported.
 
 ## Installation
 
-```sh
-bun add react-native-better-toasts react-native-nitro-modules
-# Expo: rebuild the native app
-npx expo prebuild && npx expo run:ios
+iOS 15.1+ and Android 7.0+ (API 24), React Native **0.76+** with the **New Architecture**, and `react-native-nitro-modules` 0.37.2+. Expo SDK 55+ needs a [development build](https://docs.expo.dev/develop/development-builds/introduction/); Expo Go does not work.
+
+```bash
+npm install react-native-better-toasts react-native-nitro-modules
+cd ios && pod install && cd ..
 ```
 
-There is no config plugin. Autolinking handles iOS and Android. It does not work
-in Expo Go, because it contains native code; use a development build.
+Rebuild the native app after installing. With Expo, install with `npx expo install` instead. No config plugin is needed: run `npx expo prebuild`, then `npx expo run:ios` or `run:android`. Tested with Expo SDK 55 and React Native 0.83.
 
-## API
+## Usage
 
-```ts
-import { showToast, showLoading, dismissAll } from 'react-native-better-toasts'
+```tsx
+import { dismissAll, showLoading, showToast } from 'react-native-better-toasts';
 
-showToast({ title: 'Zapisano zmiany', haptic: 'success' })
-showToast({ title: 'Coś poszło nie tak', message: 'Spróbuj ponownie', preset: 'error', haptic: 'error' })
+showToast({ title: 'Changes saved', haptic: 'success' });
 
-showLoading({ title: 'Zapisywanie…', timeout: 20 })
-// later
-showToast({ title: 'Gotowe' }) // replaces the spinner
-// or
-dismissAll()
+showToast({
+  title: 'Something went wrong',
+  message: 'Check your connection and try again',
+  preset: 'error',
+  haptic: 'error',
+});
+
+async function upload() {
+  showLoading({ title: 'Uploading…', timeout: 30 });
+  try {
+    await sendFile();
+    showToast({ title: 'Uploaded' }); // replaces the spinner
+  } catch {
+    dismissAll();
+  }
+}
 ```
 
-All three functions are synchronous and return nothing. They can be called from
-any screen, including inside native modals and sheets. Calls are forwarded to
-the main thread.
+The calls are synchronous and safe from any screen, including inside native modals and sheets. They never throw: without the native module, for example in Jest, they do nothing.
 
-### `showToast(options: ToastOptions): void`
+| Function | Options |
+| --- | --- |
+| `showToast(options)` | `title`, optional `message`, `preset` (`'success'` by default, `'error'`, `'none'`), `haptic` (`'none'` by default, `'success'`, `'error'`, `'warning'`), `duration` in seconds (3, or 4 with a message; 1 to 30) |
+| `showLoading(options)` | `title`, optional `message`, required `timeout` in seconds (at most 120) |
+| `dismissAll()` | Hides the toast or spinner on screen |
 
-| Option     | Type                                          | Default                          |
-| ---------- | --------------------------------------------- | -------------------------------- |
-| `title`    | `string`                                      | required                         |
-| `message`  | `string`                                      | none                             |
-| `preset`   | `'success' \| 'error' \| 'none'`              | `'success'`                      |
-| `haptic`   | `'success' \| 'error' \| 'warning' \| 'none'` | `'none'`                         |
-| `duration` | `number` (seconds)                            | `3`, or `4` when `message` is set |
+## Documentation
 
-`duration` is limited to 1–30 seconds. When VoiceOver or TalkBack is on, a toast
-stays at least 5 seconds.
+| | |
+| --- | --- |
+| [API reference](docs/api.md) | Every function, option, default and limit, and how replacing and dismissing work |
+| [Migrating from burnt](docs/migrating-from-burnt.md) | Every option of `Burnt.toast` and `Burnt.alert`, and what is not supported |
+| [Testing with Jest](docs/testing.md) | Mocking the module and asserting on calls |
+| [Limitations](docs/limitations.md) | Known platform constraints |
+| [Troubleshooting](docs/troubleshooting.md) | Expo Go, toasts that never show, Nitro version mismatches |
+| [Architecture](ARCHITECTURE.md) | Windows, threading, text fitting, accessibility and motion on each platform |
+| [Example app](./example) | Every variant, a native modal, light and dark mode |
 
-### `showLoading(options: LoadingOptions): void`
+## Contributing
 
-| Option    | Type               | Notes                                                       |
-| --------- | ------------------ | ----------------------------------------------------------- |
-| `title`   | `string`           | required                                                    |
-| `message` | `string`           | optional                                                    |
-| `timeout` | `number` (seconds) | required. Hard cap so the spinner can never hang. Max 120; invalid values become 30. |
-
-The spinner stays until `dismissAll()`, the next `showToast()` /
-`showLoading()`, or `timeout`, whichever comes first.
-
-### `dismissAll(): void`
-
-Hides the toast or spinner on screen, if any.
-
-### Edge cases
-
-- Text is trimmed. If both `title` and `message` are empty, nothing is shown.
-  If only `message` is set, it is shown as the title.
-- If the native module is missing (for example in Jest), the calls do nothing.
-  In development they log one warning.
-
-### Jest
-
-```js
-jest.mock('react-native-better-toasts', () => ({
-  showToast: jest.fn(),
-  showLoading: jest.fn(),
-  dismissAll: jest.fn(),
-}))
-```
-
-## How it works
-
-| | iOS | Android |
-| --- | --- | --- |
-| Surface | `UIWindow` at `.alert + 1`, never key. Touches outside the pill pass through. Status bar style and orientation come from the app's top view controller. | `TYPE_APPLICATION` window added through the Activity's `WindowManager` (the same way a `Dialog` is added), `FLAG_NOT_FOCUSABLE`, hardware accelerated, with an exact width measured from the pill. A loading toast also uses `FLAG_NOT_TOUCHABLE`. |
-| Shadow | `CALayer` shadow | Drawn by the window's root view (`Paint.setShadowLayer`, API 28+). On older versions it uses elevation. |
-| Position | Below the safe area top (Dynamic Island / notch) | Below the status bar / display cutout inset (edge-to-edge safe) |
-| Icons | `checkmark.circle.fill`, `xmark.circle.fill` (bounce on iOS 17+), `UIActivityIndicatorView` | Material Icons `check_circle`, `cancel` (vector drawables), indeterminate `ProgressBar` |
-| Haptics | `UINotificationFeedbackGenerator` (`.success`, `.error`, `.warning`) | `HapticFeedbackConstants.CONFIRM` / `REJECT` (API 30+), `LONG_PRESS` for warning |
-| Screen reader | Queued `UIAccessibility` announcement. The pill is an accessibility element, and activate or escape closes it. | `announceForAccessibility`. The pill is clickable and has a content description. |
-| Motion | Spring slide. Cross-fade when Reduce Motion is on. | M3 emphasized easing. No animation when animator scale is 0. |
-| Text size | Dynamic Type, capped at 23 pt title / 20 pt message | `sp` sizes, capped at 23 dp / 20 dp |
-
-### Known limitations
-
-- **Android:** a Dialog that opens *after* a toast appears is drawn above that
-  toast. The next toast is drawn above the Dialog again.
-- **Android:** a toast needs a foreground Activity. It is removed when its
-  Activity is destroyed.
-- **Android:** the toast window is slightly larger than the pill (16 dp margin
-  for the shadow, plus the status bar). Touches in that margin do not reach the
-  app while a toast is visible.
-- **iOS:** the toast window belongs to the foreground window scene. With
-  multiple scenes (iPad), it appears in the active one.
-- Text is shortened when the toast first appears. If the user changes the font
-  size while it is on screen, the text is not fitted again.
-
-## Development
-
-```sh
-bun install
-bun run codegen      # nitrogen -> nitrogen/generated
-bun run typecheck
-bun run test         # Jest unit tests for the JS layer
-bun run build        # bob -> lib/
-
-cd example
-npx expo prebuild --clean
-npx expo run:ios     # or run:android
-```
-
-The example is an Expo SDK 55 app (React Native 0.83.4, nitro 0.37.2). It has buttons for every variant, including a
-native `pageSheet` modal for the "toast above modal" case.
-
-## Releasing
-
-See [RELEASING.md](RELEASING.md) and [CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the toolchain, native builds, tests and commit conventions. Releases are described in [RELEASING.md](./RELEASING.md) and [CHANGELOG.md](./CHANGELOG.md). Report vulnerabilities privately, see [SECURITY.md](./SECURITY.md).
 
 ## License
 
-MIT. The Android icons are Material Icons (Apache License 2.0).
+MIT, see [LICENSE](./LICENSE). The Android icons are Material Icons (Apache License 2.0).
+
+---
+
+<div align="center">
+
+Built and maintained by [GMI Software](https://gmi.software/open-source). If it saves your toasts, a ⭐ helps other React Native developers find it.
+
+</div>
